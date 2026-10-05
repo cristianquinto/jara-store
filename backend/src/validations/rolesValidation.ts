@@ -1,0 +1,12 @@
+import { z } from "zod";
+
+export const rolSchema = z.object({
+  nombre: z.string().min(2, "El nombre del rol debe tener al menos 2 caracteres").max(30, "Máximo 30 caracteres"),
+  descripcion: z.string().max(255, "Máximo 255 caracteres").optional().nullable(),
+  estado: z.string().max(20).optional().default("activo"),
+});
+
+export const actualizarRolSchema = rolSchema.partial();
+
+export type CrearRolDTO = z.infer<typeof rolSchema>;
+export type ActualizarRolDTO = z.infer<typeof actualizarRolSchema>;
