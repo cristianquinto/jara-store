@@ -45,7 +45,7 @@ function datosGuardados(): Partial<ContactForm> {
 }
 
 const inputCls =
-  'w-full text-sm bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none';
+  'w-full text-sm bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none';
 
 const Campo: React.FC<{ label: string; error?: string; children: React.ReactNode }> = ({ label, error, children }) => (
   <label className="block">
@@ -98,7 +98,7 @@ export const ContactPage: React.FC = () => {
       <main className="flex-1 py-16 md:py-24">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-12 items-start">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D786A]">Contacto</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-marca">Contacto</span>
             <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">¿En qué te podemos ayudar?</h1>
             <p className="mt-4 text-slate-500 text-lg leading-relaxed">
               Escríbenos si tienes dudas sobre tallas, el estado de tu pedido, pagos o cambios. Te respondemos lo
@@ -121,11 +121,11 @@ export const ContactPage: React.FC = () => {
               <ul className="mt-8 space-y-4">
                 {canales.map(({ icon: Icono, texto, href }) => (
                   <li key={texto} className="flex items-center gap-3 text-slate-600">
-                    <span className="w-10 h-10 rounded-xl bg-white border border-stone-100 shadow-sm flex items-center justify-center text-[#0D786A] shrink-0">
+                    <span className="w-10 h-10 rounded-xl bg-white border border-stone-100 shadow-sm flex items-center justify-center text-marca shrink-0">
                       <Icono className="w-4 h-4" />
                     </span>
                     {href ? (
-                      <a href={href} className="hover:text-[#0D786A] transition-colors">
+                      <a href={href} className="hover:text-marca transition-colors">
                         {texto}
                       </a>
                     ) : (
@@ -138,7 +138,7 @@ export const ContactPage: React.FC = () => {
 
             <p className="mt-8 text-sm text-slate-500">
               ¿Dudas sobre envíos o cambios? Revisa{' '}
-              <Link to="/como-comprar" className="font-semibold text-[#0D786A] hover:underline">
+              <Link to="/como-comprar" className="font-semibold text-marca hover:underline">
                 cómo comprar
               </Link>
               .
@@ -148,13 +148,13 @@ export const ContactPage: React.FC = () => {
           <div className="bg-white rounded-3xl border border-stone-100 shadow-sm p-7 md:p-9">
             {sent ? (
               <div className="text-center py-10">
-                <CheckCircle2 className="w-14 h-14 text-[#0D786A] mx-auto" />
+                <CheckCircle2 className="w-14 h-14 text-marca mx-auto" />
                 <h2 className="mt-4 text-2xl font-bold">¡Mensaje enviado!</h2>
                 <p className="mt-2 text-slate-500">Te responderemos al correo que nos dejaste.</p>
                 <button
                   type="button"
                   onClick={() => setSent(false)}
-                  className="mt-6 text-sm font-semibold text-[#0D786A] hover:underline cursor-pointer"
+                  className="mt-6 text-sm font-semibold text-marca hover:underline cursor-pointer"
                 >
                   Enviar otro mensaje
                 </button>
@@ -208,7 +208,7 @@ export const ContactPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting || !formularioDisponible}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-marca hover:bg-marca-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-colors cursor-pointer"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BookOpen, Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
+import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
+import { Logo } from '../components/marca/Logo';
 import { loginSchema, LoginForm } from '../validations/loginSchema';
 import { useAuth } from '../context/authContext';
 import { rolFromUsuario } from '../utils/roles';
@@ -58,20 +59,12 @@ export const LoginPage: React.FC = () => {
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8 font-sans">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* Logo and Brand */}
-        <Link to="/" className="inline-flex items-center gap-3 mb-4">
-          <div className="w-11 h-11 rounded-2xl bg-[#0D786A] flex items-center justify-center shadow-md">
-            <BookOpen className="w-6 h-6 text-white stroke-[2.2]" />
-          </div>
-          <div className="text-left">
-            <span className="text-2xl font-extrabold text-slate-900 tracking-tight block">
-              GesCom
-            </span>
-            <span className="text-xs text-slate-400 font-medium block">Sistema de Gestión</span>
-          </div>
+        <Link to="/" className="inline-block mb-4" aria-label="The Strip Store — volver a la tienda">
+          <Logo variante="oscuro" className="w-28 h-28 mx-auto" />
         </Link>
         <h2 className="text-2xl font-bold text-slate-900">Iniciar Sesión</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Ingresa a tu panel de administración o consulta de clientes
+          Acceso para el equipo de The Strip Store
         </p>
       </div>
 
@@ -97,7 +90,7 @@ export const LoginPage: React.FC = () => {
                 <input
                   type="email"
                   {...register('email')}
-                  className={`block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] transition-all ${
+                  className={`block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-marca/20 focus:border-marca transition-all ${
                     errors.email ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'
                   }`}
                   placeholder="ejemplo@gescom.com"
@@ -122,7 +115,7 @@ export const LoginPage: React.FC = () => {
                 <input
                   type="password"
                   {...register('contrase_a')}
-                  className={`block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] transition-all ${
+                  className={`block w-full pl-10 pr-3 py-2.5 text-sm bg-slate-50 border rounded-xl focus:outline-none focus:ring-2 focus:ring-marca/20 focus:border-marca transition-all ${
                     errors.contrase_a ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'
                   }`}
                   placeholder="••••••••"
@@ -140,7 +133,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-xs text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0D786A] transition-all disabled:opacity-50 cursor-pointer"
+                className="w-full flex justify-center items-center gap-2 py-3 px-4 border border-transparent rounded-xl shadow-xs text-sm font-semibold text-white bg-marca hover:bg-marca-hover focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-marca transition-all disabled:opacity-50 cursor-pointer"
               >
                 {submitting ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -163,7 +156,7 @@ export const LoginPage: React.FC = () => {
               <button
                 type="button"
                 onClick={setDemoAdmin}
-                className="px-3 py-2 text-xs font-medium text-[#0D786A] bg-teal-50 hover:bg-teal-100/80 rounded-xl transition-colors border border-teal-200/50 text-center cursor-pointer"
+                className="px-3 py-2 text-xs font-medium text-marca bg-neutral-100 hover:bg-neutral-200/80 rounded-xl transition-colors border border-neutral-300/50 text-center cursor-pointer"
               >
                 Admin Demo
               </button>
@@ -179,7 +172,7 @@ export const LoginPage: React.FC = () => {
         </div>
 
         <div className="text-center mt-6">
-          <Link to="/" className="text-xs text-slate-500 hover:text-[#0D786A] transition-colors">
+          <Link to="/" className="text-xs text-slate-500 hover:text-marca transition-colors">
             ← Volver a la página principal
           </Link>
         </div>

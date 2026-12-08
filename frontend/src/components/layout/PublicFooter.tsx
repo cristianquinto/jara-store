@@ -1,25 +1,23 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { enlaceWhatsapp, useInfoTienda } from '../../hooks/useInfoTienda';
 import { POLITICAS } from '../../config/politicasTienda';
+import { Logo, NOMBRE_MARCA } from '../marca/Logo';
 
-const enlaceCls = 'hover:text-[#0D786A] transition-colors';
+const enlaceCls = 'hover:text-white transition-colors';
 
 export const PublicFooter: React.FC = () => {
   const info = useInfoTienda();
-  const nombre = info?.nombre || 'GesCom';
+  const nombre = info?.nombre || NOMBRE_MARCA;
 
   return (
-    <footer className="bg-white border-t border-stone-200/70 text-slate-500 text-sm">
+    <footer className="bg-marca text-neutral-400 text-sm">
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
           <div className="space-y-4">
-            <Link to="/" className="flex items-center gap-3">
-              <span className="w-9 h-9 rounded-xl bg-[#0D786A] flex items-center justify-center shadow-xs">
-                <BookOpen className="w-4 h-4 text-white stroke-[2.2]" />
-              </span>
-              <span className="font-bold text-slate-900 text-base">{nombre}</span>
+            <Link to="/" className="inline-block" aria-label={`${nombre} — inicio`}>
+              <Logo variante="claro" className="w-28 h-28" />
             </Link>
             <p className="leading-relaxed">
               Descubre las últimas tendencias en moda y renueva tu estilo con nuestras prendas.
@@ -27,7 +25,7 @@ export const PublicFooter: React.FC = () => {
           </div>
 
           <nav aria-label="Tienda">
-            <h2 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">Tienda</h2>
+            <h2 className="font-semibold text-white text-xs uppercase tracking-[0.2em] mb-4">Tienda</h2>
             <ul className="space-y-2.5">
               <li>
                 <a href="/#coleccion" className={enlaceCls}>
@@ -48,7 +46,7 @@ export const PublicFooter: React.FC = () => {
           </nav>
 
           <nav aria-label="Ayuda">
-            <h2 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">Ayuda</h2>
+            <h2 className="font-semibold text-white text-xs uppercase tracking-[0.2em] mb-4">Ayuda</h2>
             <ul className="space-y-2.5">
               <li>
                 <Link to="/como-comprar#pagos" className={enlaceCls}>
@@ -74,7 +72,7 @@ export const PublicFooter: React.FC = () => {
           </nav>
 
           <div>
-            <h2 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">Contáctanos</h2>
+            <h2 className="font-semibold text-white text-xs uppercase tracking-[0.2em] mb-4">Contáctanos</h2>
             <ul className="space-y-2.5">
               {info?.whatsapp && (
                 <li>
@@ -84,28 +82,28 @@ export const PublicFooter: React.FC = () => {
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-2 ${enlaceCls}`}
                   >
-                    <MessageCircle className="w-4 h-4 text-[#0D786A]" />
+                    <MessageCircle className="w-4 h-4 text-white" />
                     WhatsApp
                   </a>
                 </li>
               )}
               {info?.telefono && (
                 <li className="inline-flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-[#0D786A]" />
+                  <Phone className="w-4 h-4 text-white" />
                   {info.telefono}
                 </li>
               )}
               {info?.email && (
                 <li>
                   <a href={`mailto:${info.email}`} className={`inline-flex items-center gap-2 ${enlaceCls}`}>
-                    <Mail className="w-4 h-4 text-[#0D786A]" />
+                    <Mail className="w-4 h-4 text-white" />
                     {info.email}
                   </a>
                 </li>
               )}
               {info?.ciudad && (
                 <li className="inline-flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-[#0D786A]" />
+                  <MapPin className="w-4 h-4 text-white" />
                   {info.ciudad}
                 </li>
               )}
@@ -118,11 +116,11 @@ export const PublicFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-stone-100 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+        <div className="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
           <p>
             © {new Date().getFullYear()} {nombre}. Todos los derechos reservados.
           </p>
-          <Link to="/login" className="hover:text-slate-600 transition-colors">
+          <Link to="/login" className="hover:text-neutral-300 transition-colors">
             Acceso empleados
           </Link>
         </div>

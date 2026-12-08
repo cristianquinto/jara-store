@@ -229,7 +229,7 @@ export const ClientesPage: React.FC = () => {
               <input
                 type="text"
                 {...register('nombres')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.nombres && (
                 <p className="text-xs text-rose-500 mt-1">{errors.nombres.message}</p>
@@ -241,7 +241,7 @@ export const ClientesPage: React.FC = () => {
               <input
                 type="text"
                 {...register('apellidos')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
             </div>
           </div>
@@ -251,7 +251,7 @@ export const ClientesPage: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Tipo Doc.</label>
               <select
                 {...register('tipo_documento')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="CC">Cédula de Ciudadanía (CC)</option>
                 <option value="NIT">NIT Empresa</option>
@@ -265,7 +265,7 @@ export const ClientesPage: React.FC = () => {
               <input
                 type="text"
                 {...register('numero_documento')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.numero_documento && (
                 <p className="text-xs text-rose-500 mt-1">{errors.numero_documento.message}</p>
@@ -279,7 +279,7 @@ export const ClientesPage: React.FC = () => {
               <input
                 type="email"
                 {...register('email')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.email && (
                 <p className="text-xs text-rose-500 mt-1">{errors.email.message}</p>
@@ -291,7 +291,7 @@ export const ClientesPage: React.FC = () => {
               <input
                 type="text"
                 {...register('telefono')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
             </div>
           </div>
@@ -302,7 +302,7 @@ export const ClientesPage: React.FC = () => {
               <input
                 type="text"
                 {...register('ciudad')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
             </div>
 
@@ -310,7 +310,7 @@ export const ClientesPage: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -328,7 +328,7 @@ export const ClientesPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Registrar Cliente'}
             </button>

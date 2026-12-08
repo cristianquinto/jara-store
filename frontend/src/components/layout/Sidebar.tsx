@@ -11,9 +11,9 @@ import {
   Tags,
   Shield,
   BarChart3,
-  BookOpen,
   Layers,
 } from 'lucide-react';
+import { Logo } from '../marca/Logo';
 import { useAuth } from '../../context/authContext';
 
 interface SidebarProps {
@@ -64,15 +64,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
       <div>
         {/* Brand Header */}
         <div className="flex items-center gap-3 px-2 mb-8">
-          <div className="w-10 h-10 rounded-xl bg-[#0D786A] flex items-center justify-center shadow-xs">
-            <BookOpen className="w-5 h-5 text-white stroke-[2.2]" />
-          </div>
+          <Logo variante="oscuro" className="w-12 h-12" />
           <div className="flex flex-col">
-            <span className="font-bold text-slate-900 text-lg leading-tight tracking-tight">
-              GesCom
+            <span className="font-bold text-slate-900 text-base leading-tight tracking-tight">
+              The Strip Store
             </span>
             <span className="text-[11px] font-normal text-slate-400 leading-tight">
-              Sistema de Gestión
+              Panel de gestión
             </span>
           </div>
         </div>
@@ -88,7 +86,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
                 className={({ isActive }) =>
                   `flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#0D786A] text-white shadow-xs font-semibold'
+                      ? 'bg-marca text-white shadow-xs font-semibold'
                       : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                   }`
                 }
@@ -124,7 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
                 className={({ isActive }) =>
                   `flex items-center gap-3.5 px-3.5 py-2 rounded-xl font-medium text-xs transition-all duration-150 ${
                     isActive
-                      ? 'bg-[#0D786A] text-white shadow-xs font-semibold'
+                      ? 'bg-marca text-white shadow-xs font-semibold'
                       : 'text-slate-500 hover:text-slate-900 hover:bg-slate-50'
                   }`
                 }

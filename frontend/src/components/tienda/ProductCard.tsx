@@ -62,7 +62,7 @@ export const ProductCard: React.FC<{ producto: ProductoTienda }> = ({ producto }
                 ? 'bg-emerald-600'
                 : estado === 'sin-stock'
                   ? 'bg-amber-600'
-                  : 'bg-[#0D786A] hover:bg-[#0a5f54] hover:shadow-md'
+                  : 'bg-marca hover:bg-marca-hover hover:shadow-md'
             }`}
           >
             {estado === 'agregado' ? (

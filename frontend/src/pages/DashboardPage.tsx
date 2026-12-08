@@ -26,6 +26,7 @@ import {
   TopProductoItem,
   VentaReciente,
 } from '../types';
+import { COLOR_SERIE } from '../config/coloresGraficos';
 import { Badge } from '../components/ui/Badge';
 import { money, formatDate } from '../utils/format';
 
@@ -85,7 +86,7 @@ export const DashboardPage: React.FC = () => {
           onClick={loadData}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors shadow-2xs self-start sm:self-auto cursor-pointer"
         >
-          <RotateCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#0D786A]' : ''}`} />
+          <RotateCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-marca' : ''}`} />
           <span>Actualizar</span>
         </button>
       </div>
@@ -96,7 +97,7 @@ export const DashboardPage: React.FC = () => {
         <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
           <div className="flex items-start justify-between">
             <span className="text-xs font-medium text-slate-500">Ventas del Mes</span>
-            <div className="w-10 h-10 rounded-xl bg-teal-50/80 text-[#0D786A] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-neutral-100/80 text-marca flex items-center justify-center">
               <ShoppingCart className="w-5 h-5 stroke-[1.8]" />
             </div>
           </div>
@@ -232,12 +233,12 @@ export const DashboardPage: React.FC = () => {
               >
                 <defs>
                   <linearGradient id="ingresosGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0D786A" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0D786A" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor={COLOR_SERIE.ingresos} stopOpacity={0.25} />
+                    <stop offset="95%" stopColor={COLOR_SERIE.ingresos} stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="egresosGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor={COLOR_SERIE.egresos} stopOpacity={0.25} />
+                    <stop offset="95%" stopColor={COLOR_SERIE.egresos} stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
@@ -259,10 +260,12 @@ export const DashboardPage: React.FC = () => {
                       return (
                         <div className="bg-slate-900 text-white text-xs p-2.5 rounded-xl shadow-lg border border-slate-800 space-y-1">
                           <p className="font-semibold text-slate-300">{label}</p>
-                          <p className="text-emerald-400">
+                          <p className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR_SERIE.ingresos }} />
                             Ingresos: ${Number(payload[0]?.value || 0).toFixed(2)}
                           </p>
-                          <p className="text-rose-400">
+                          <p className="flex items-center gap-1.5">
+                            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR_SERIE.egresos }} />
                             Egresos: ${Number(payload[1]?.value || 0).toFixed(2)}
                           </p>
                         </div>
@@ -274,16 +277,16 @@ export const DashboardPage: React.FC = () => {
                 <Area
                   type="monotone"
                   dataKey="ingresos"
-                  stroke="#0D786A"
-                  strokeWidth={2.5}
+                  stroke={COLOR_SERIE.ingresos}
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#ingresosGrad)"
                 />
                 <Area
                   type="monotone"
                   dataKey="egresos"
-                  stroke="#f43f5e"
-                  strokeWidth={2.5}
+                  stroke={COLOR_SERIE.egresos}
+                  strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#egresosGrad)"
                 />
@@ -294,11 +297,11 @@ export const DashboardPage: React.FC = () => {
           {/* Chart Legend */}
           <div className="flex items-center gap-6 mt-4 pt-3 border-t border-slate-50 text-xs font-medium">
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#0D786A]" />
+              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: COLOR_SERIE.ingresos }} />
               <span className="text-slate-600">Ingresos</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-rose-500" />
+              <span className="w-3 h-3 rounded-full" style={{ backgroundColor: COLOR_SERIE.egresos }} />
               <span className="text-slate-600">Egresos</span>
             </div>
           </div>
@@ -318,7 +321,7 @@ export const DashboardPage: React.FC = () => {
                   className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50/80 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md bg-teal-50 text-[#0D786A] text-xs font-bold flex items-center justify-center shrink-0">
+                    <span className="w-6 h-6 rounded-md bg-neutral-100 text-marca text-xs font-bold flex items-center justify-center shrink-0">
                       {item.posicion}
                     </span>
                     <div>

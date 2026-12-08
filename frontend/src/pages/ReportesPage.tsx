@@ -18,6 +18,7 @@ import { Alert } from '../components/ui/Alert';
 import { apiMessage } from '../utils/http';
 import { money, toNumber } from '../utils/format';
 import type { Contabilidad, Venta } from '../types';
+import { COLOR_METODO_PAGO, COLOR_SERIE, COLOR_SIN_CATEGORIA } from '../config/coloresGraficos';
 
 type Periodo = '30d' | '90d' | 'ano' | '12m';
 
@@ -29,10 +30,10 @@ const PERIODOS: { valor: Periodo; etiqueta: string }[] = [
 ];
 
 const METODOS: Record<string, { nombre: string; color: string }> = {
-  efectivo: { nombre: 'Efectivo', color: '#0D786A' },
-  transferencia: { nombre: 'Transferencia', color: '#10b981' },
-  tarjeta: { nombre: 'Tarjeta', color: '#6366f1' },
-  credito: { nombre: 'Crédito', color: '#f59e0b' },
+  efectivo: { nombre: 'Efectivo', color: COLOR_METODO_PAGO.efectivo },
+  transferencia: { nombre: 'Transferencia', color: COLOR_METODO_PAGO.transferencia },
+  tarjeta: { nombre: 'Tarjeta', color: COLOR_METODO_PAGO.tarjeta },
+  credito: { nombre: 'Crédito', color: COLOR_METODO_PAGO.credito },
 };
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -131,7 +132,7 @@ export const ReportesPage: React.FC = () => {
       .filter(([, valor]) => valor > 0)
       .map(([metodo, valor]) => ({
         name: METODOS[metodo]?.nombre ?? metodo,
-        color: METODOS[metodo]?.color ?? '#94a3b8',
+        color: METODOS[metodo]?.color ?? COLOR_SIN_CATEGORIA,
         value: Number(valor.toFixed(2)),
         porcentaje: totalVentas > 0 ? Math.round((valor / totalVentas) * 100) : 0,
       }))
@@ -202,7 +203,7 @@ export const ReportesPage: React.FC = () => {
           <button
             onClick={handleExport}
             disabled={!reporte || reporte.ventasPeriodo.length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0D786A] hover:bg-[#0a5f54] disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-marca hover:bg-marca-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
           >
             {exportado ? (
               <>
@@ -223,7 +224,7 @@ export const ReportesPage: React.FC = () => {
 
       {cargando || !reporte ? (
         <div className="min-h-[40vh] flex items-center justify-center" role="status" aria-label="Cargando">
-          <div className="w-9 h-9 border-3 border-[#0D786A] border-t-transparent rounded-full animate-spin" />
+          <div className="w-9 h-9 border-3 border-marca border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
         <>
@@ -232,7 +233,7 @@ export const ReportesPage: React.FC = () => {
               <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
                 Ventas del periodo
               </span>
-              <p className="text-3xl font-extrabold text-[#0D786A] mt-2 tabular-nums">{money(reporte.totalVentas)}</p>
+              <p className="text-3xl font-extrabold text-marca mt-2 tabular-nums">{money(reporte.totalVentas)}</p>
               <p className="text-xs text-slate-500 mt-1">
                 {reporte.cantidad} {reporte.cantidad === 1 ? 'venta' : 'ventas'}
                 {reporte.anuladas > 0 && ` · ${reporte.anuladas} anulada${reporte.anuladas === 1 ? '' : 's'} (no suman)`}
@@ -266,7 +267,17 @@ export const ReportesPage: React.FC = () => {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-xs flex flex-col justify-between">
-              <h3 className="font-bold text-slate-800 text-sm mb-4">Ingresos vs egresos por mes</h3>
+              <div className="flex items-center justify-between gap-4 mb-4">
+                <h3 className="font-bold text-slate-800 text-sm">Ingresos vs egresos por mes</h3>
+                <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
+                  {(['ingresos', 'egresos'] as const).map((serie) => (
+                    <span key={serie} className="flex items-center gap-1.5">
+                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLOR_SERIE[serie] }} />
+                      {serie === 'ingresos' ? 'Ingresos' : 'Egresos'}
+                    </span>
+                  ))}
+                </div>
+              </div>
               <div className="w-full h-64">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={reporte.porMes} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
@@ -279,16 +290,22 @@ export const ReportesPage: React.FC = () => {
                           return (
                             <div className="bg-slate-900 text-white text-xs p-2 rounded-lg space-y-1">
                               <p className="font-semibold text-slate-300">{label}</p>
-                              <p className="text-emerald-400">Ingresos: {money(payload[0]?.value)}</p>
-                              <p className="text-slate-300">Egresos: {money(payload[1]?.value)}</p>
+                              <p className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR_SERIE.ingresos }} />
+                                Ingresos: {money(payload[0]?.value)}
+                              </p>
+                              <p className="flex items-center gap-1.5">
+                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR_SERIE.egresos }} />
+                                Egresos: {money(payload[1]?.value)}
+                              </p>
                             </div>
                           );
                         }
                         return null;
                       }}
                     />
-                    <Bar dataKey="ingresos" name="Ingresos" fill="#0D786A" radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="egresos" name="Egresos" fill="#cbd5e1" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="ingresos" name="Ingresos" fill={COLOR_SERIE.ingresos} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="egresos" name="Egresos" fill={COLOR_SERIE.egresos} radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

@@ -84,7 +84,7 @@ const metodosPago = [
 ];
 
 const inputCls =
-  'w-full text-sm bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none transition-colors';
+  'w-full text-sm bg-white border border-stone-200 rounded-xl px-3.5 py-2.5 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none transition-colors';
 
 const Campo: React.FC<{ label: string; error?: string; className?: string; children: React.ReactNode }> = ({
   label,
@@ -133,9 +133,9 @@ const DatosBancarios: React.FC<{ datos: DatosTransferencia; folio: string; total
     { etiqueta: 'Referencia', valor: folio, copiable: true },
   ];
   return (
-    <div className="mt-6 text-left rounded-2xl border border-teal-100 bg-teal-50/60 p-5">
+    <div className="mt-6 text-left rounded-2xl border border-neutral-200 bg-neutral-100/60 p-5">
       <p className="flex items-center gap-2 font-semibold text-slate-900">
-        <Landmark className="w-4 h-4 text-[#0D786A]" />
+        <Landmark className="w-4 h-4 text-marca" />
         Datos para la transferencia
       </p>
       <dl className="mt-3 space-y-1.5 text-sm">
@@ -221,7 +221,7 @@ const Confirmacion: React.FC<{ pedido: PedidoTiendaRespuesta }> = ({ pedido }) =
           className={
             pedido.whatsappTienda
               ? 'inline-flex items-center gap-2 px-7 py-3.5 rounded-xl border border-stone-200 hover:bg-stone-50 text-slate-800 font-semibold transition-colors'
-              : 'inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white font-semibold transition-colors'
+              : 'inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-marca hover:bg-marca-hover text-white font-semibold transition-colors'
           }
         >
           Seguir comprando
@@ -274,14 +274,14 @@ export const CheckoutPage: React.FC = () => {
   } else if (items.length === 0) {
     contenido = (
       <div className="max-w-md mx-auto text-center py-16">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-teal-50 text-[#0D786A] flex items-center justify-center">
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-neutral-100 text-marca flex items-center justify-center">
           <ShoppingBag className="w-7 h-7" />
         </div>
         <h1 className="mt-5 text-2xl font-bold text-slate-900">Tu carrito está vacío</h1>
         <p className="mt-2 text-slate-500">Agrega prendas de la colección para hacer tu pedido.</p>
         <a
           href="/#coleccion"
-          className="mt-6 inline-flex px-6 py-3 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-colors"
+          className="mt-6 inline-flex px-6 py-3 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors"
         >
           Ver colección
         </a>
@@ -363,11 +363,11 @@ export const CheckoutPage: React.FC = () => {
                     <label
                       key={valor}
                       className={`relative flex gap-3 p-4 rounded-xl border-2 cursor-pointer transition-colors ${
-                        activo ? 'border-[#0D786A] bg-teal-50/50' : 'border-stone-200 hover:border-stone-300'
+                        activo ? 'border-marca bg-neutral-100/50' : 'border-stone-200 hover:border-stone-300'
                       }`}
                     >
                       <input type="radio" value={valor} {...register('metodoPago')} className="sr-only" />
-                      <Icono className={`w-5 h-5 shrink-0 mt-0.5 ${activo ? 'text-[#0D786A]' : 'text-slate-400'}`} />
+                      <Icono className={`w-5 h-5 shrink-0 mt-0.5 ${activo ? 'text-marca' : 'text-slate-400'}`} />
                       <span>
                         <span className="block text-sm font-semibold text-slate-900">{titulo}</span>
                         <span className="block text-xs text-slate-500 mt-0.5">{descripcion}</span>
@@ -447,7 +447,7 @@ export const CheckoutPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting || hayDemo}
-              className="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white font-semibold shadow-sm hover:shadow-md transition-all disabled:bg-stone-300 disabled:shadow-none disabled:cursor-not-allowed"
+              className="mt-6 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-marca hover:bg-marca-hover text-white font-semibold shadow-sm hover:shadow-md transition-all disabled:bg-stone-300 disabled:shadow-none disabled:cursor-not-allowed"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {isSubmitting ? 'Enviando pedido…' : 'Confirmar pedido'}

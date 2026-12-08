@@ -45,7 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuToggle }) => {
         {/* Enlace rápido a Landing Page pública */}
         <Link
           to="/"
-          className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#0D786A] transition-colors"
+          className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-marca transition-colors"
         >
           <span>Sitio Público</span>
           <ExternalLink className="w-3.5 h-3.5" />
@@ -65,15 +65,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuToggle }) => {
 
         {/* Perfil & Rol Activo */}
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-teal-50 text-[#0D786A] border border-teal-200 flex items-center justify-center font-bold text-xs">
+          <div className="w-8 h-8 rounded-full bg-neutral-100 text-marca border border-neutral-300 flex items-center justify-center font-bold text-xs">
             {usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : 'U'}
           </div>
           <div className="hidden md:flex flex-col text-left">
             <span className="text-xs font-semibold text-slate-800 leading-tight">
-              {usuario?.nombre || 'Usuario GesCom'}
+              {usuario?.nombre || 'Usuario'}
             </span>
             <span className="text-[11px] text-slate-400 flex items-center gap-1">
-              <Shield className="w-3 h-3 text-[#0D786A]" />
+              <Shield className="w-3 h-3 text-marca" />
               {rolActivo}
             </span>
           </div>

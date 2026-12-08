@@ -142,7 +142,7 @@ export const InventarioPage: React.FC = () => {
         const prod = i.productos || productos.find((p) => p.id === i.productoId);
         return (
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#0D786A] flex items-center justify-center font-bold text-xs shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-neutral-100 text-marca flex items-center justify-center font-bold text-xs shrink-0">
               <Package className="w-4 h-4" />
             </div>
             <div>
@@ -246,7 +246,7 @@ export const InventarioPage: React.FC = () => {
             </label>
             <select
               {...register('productoId')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             >
               {productos.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -268,7 +268,7 @@ export const InventarioPage: React.FC = () => {
                 type="number"
                 step="0.01"
                 {...register('precio_compra')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.precio_compra && (
                 <p className="text-xs text-rose-500 mt-1">{errors.precio_compra.message}</p>
@@ -283,7 +283,7 @@ export const InventarioPage: React.FC = () => {
                 type="number"
                 step="0.01"
                 {...register('precio_venta')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.precio_venta && (
                 <p className="text-xs text-rose-500 mt-1">{errors.precio_venta.message}</p>
@@ -299,7 +299,7 @@ export const InventarioPage: React.FC = () => {
               <input
                 type="number"
                 {...register('cantidad')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.cantidad && (
                 <p className="text-xs text-rose-500 mt-1">{errors.cantidad.message}</p>
@@ -312,7 +312,7 @@ export const InventarioPage: React.FC = () => {
               </label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -330,7 +330,7 @@ export const InventarioPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Registro'}
             </button>

@@ -84,7 +84,7 @@ app.get("/health", (_req, res) => {
 app.listen(PORT, async () => {
   try {
     await bootstrapDemoData();
-    console.log("Datos iniciales de GesCom verificados (roles y usuarios demo).");
+    console.log("Datos iniciales de The Strip Store verificados (roles y usuarios demo).");
   } catch (error) {
     console.error("No se pudieron crear los datos demo. Revisa DATABASE_URL.", error);
   }

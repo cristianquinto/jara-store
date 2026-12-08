@@ -89,14 +89,14 @@ export async function bootstrapDemoData() {
   // ── Solo en desarrollo: cuentas y datos de demostración ──
 
   await ensureUsuario({
-    nombre: "Administrador GesCom",
+    nombre: "Administrador",
     email: "admin@gescom.com",
     password: "admin123",
     rolId: adminRol.id,
   });
 
   await ensureUsuario({
-    nombre: "Cliente Demo GesCom",
+    nombre: "Cliente demo",
     email: "cliente@gescom.com",
     password: "cliente123",
     rolId: clienteRol.id,

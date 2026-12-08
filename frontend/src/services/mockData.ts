@@ -125,7 +125,7 @@ export const initialEmpleados: Empleado[] = [
     tipo_documento: 'CC',
     numero_documento: '1020304050',
     nombres: 'Carlos',
-    apellidos: 'Admin GesCom',
+    apellidos: 'Admin',
     email: 'admin@gescom.com',
     cargo: 'Gerente General',
     salario: 3500.00,
@@ -215,7 +215,7 @@ export const initialRoles: Rol[] = [
 export const initialUsuarios: Usuario[] = [
   {
     id: 1,
-    nombre: 'Administrador GesCom',
+    nombre: 'Administrador',
     email: 'admin@gescom.com',
     rolId: 1,
     estado: 'activo',

@@ -178,7 +178,7 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
             <input
               type="text"
               {...register('nombre')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             />
             {errors.nombre && <p className="text-xs text-rose-500 mt-1">{errors.nombre.message}</p>}
           </div>
@@ -187,14 +187,14 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
             <textarea
               rows={2}
               {...register('descripcion')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             />
           </div>
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
             <select
               {...register('estado')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             >
               <option value="activo">Activo</option>
               <option value="inactivo">Inactivo</option>
@@ -210,7 +210,7 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear'}
             </button>

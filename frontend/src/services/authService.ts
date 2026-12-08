@@ -31,7 +31,7 @@ function demoUser(email: string): AuthResponse {
   const rolId = isClient ? 2 : 1;
   const usuario: Usuario = {
     id: rolId,
-    nombre: isClient ? 'Cliente Demo GesCom' : 'Administrador GesCom',
+    nombre: isClient ? 'Cliente demo' : 'Administrador',
     email,
     rolId,
     estado: 'activo',

@@ -10,7 +10,7 @@ export interface DatosTransferencia {
   documento?: string;
 }
 
-export const NOMBRE_TIENDA = env("TIENDA_NOMBRE") ?? "GesCom Moda";
+export const NOMBRE_TIENDA = env("TIENDA_NOMBRE") ?? "The Strip Store";
 
 // Datos públicos de contacto (se muestran en la web solo si están definidos).
 export const EMAIL_CONTACTO = env("TIENDA_EMAIL_CONTACTO");

@@ -121,7 +121,7 @@ export const CategoriasPage: React.FC = () => {
       header: 'CATEGORÍA',
       render: (c) => (
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-teal-50 text-[#0D786A] flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-neutral-100 text-marca flex items-center justify-center font-bold text-xs shrink-0">
             <Tags className="w-4 h-4" />
           </div>
           <div>
@@ -179,7 +179,7 @@ export const CategoriasPage: React.FC = () => {
             <input
               type="text"
               {...register('nombre')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               placeholder="Ej. Tecnología"
             />
             {errors.nombre && (
@@ -194,7 +194,7 @@ export const CategoriasPage: React.FC = () => {
             <textarea
               rows={2}
               {...register('descripcion')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               placeholder="Breve reseña del tipo de artículos incluidos..."
             />
           </div>
@@ -203,7 +203,7 @@ export const CategoriasPage: React.FC = () => {
             <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
             <select
               {...register('estado')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             >
               <option value="activo">Activo</option>
               <option value="inactivo">Inactivo</option>
@@ -220,7 +220,7 @@ export const CategoriasPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Categoría'}
             </button>

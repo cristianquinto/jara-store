@@ -17,7 +17,7 @@ export const Badge: React.FC<BadgeProps> = ({ status, className = '' }) => {
   } else if (norm === 'inactivo' || norm === 'anulada' || norm === 'vencido' || norm === 'egreso') {
     styles = 'bg-rose-50 text-rose-700 border-rose-200/60';
   } else if (norm === 'admin') {
-    styles = 'bg-teal-50 text-[#0D786A] border-teal-200';
+    styles = 'bg-neutral-100 text-marca border-neutral-300';
   } else if (norm === 'cliente') {
     styles = 'bg-blue-50 text-blue-700 border-blue-200';
   }

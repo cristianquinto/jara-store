@@ -77,7 +77,7 @@ export function DataTable<T extends { id: number | string }>({
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] transition-all w-48 sm:w-60"
+                className="pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-marca/20 focus:border-marca transition-all w-48 sm:w-60"
               />
             </div>
           )}
@@ -87,7 +87,7 @@ export function DataTable<T extends { id: number | string }>({
           {onAddNew && (
             <button
               onClick={onAddNew}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-medium rounded-xl transition-all shadow-xs hover:shadow-md cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 bg-marca hover:bg-marca-hover text-white text-sm font-medium rounded-xl transition-all shadow-xs hover:shadow-md cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{addNewLabel}</span>
@@ -126,7 +126,7 @@ export function DataTable<T extends { id: number | string }>({
                   className="px-5 py-12 text-center text-slate-400"
                 >
                   <div className="inline-flex flex-col items-center gap-2">
-                    <div className="w-8 h-8 border-2 border-[#0D786A] border-t-transparent rounded-full animate-spin" />
+                    <div className="w-8 h-8 border-2 border-marca border-t-transparent rounded-full animate-spin" />
                     <p className="text-xs">Cargando registros...</p>
                   </div>
                 </td>
@@ -180,7 +180,7 @@ export function DataTable<T extends { id: number | string }>({
                           <button
                             onClick={() => onEdit(item)}
                             title="Editar"
-                            className="p-1.5 text-slate-400 hover:text-[#0D786A] hover:bg-teal-50 rounded-lg transition-colors cursor-pointer"
+                            className="p-1.5 text-slate-400 hover:text-marca hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer"
                           >
                             <Edit2 className="w-4 h-4" />
                           </button>

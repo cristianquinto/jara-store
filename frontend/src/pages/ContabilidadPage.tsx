@@ -171,7 +171,7 @@ export const ContabilidadPage: React.FC = () => {
         const emp = c.empleados || empleados.find((e) => e.id === c.empleadoId);
         return (
           <span className="text-slate-600 text-xs">
-            {emp ? `${emp.nombres} ${emp.apellidos}` : 'Sistema GesCom'}
+            {emp ? `${emp.nombres} ${emp.apellidos}` : 'Sistema'}
           </span>
         );
       },
@@ -237,13 +237,13 @@ export const ContabilidadPage: React.FC = () => {
             <span className="text-xs text-slate-400 font-medium">Balance Neto</span>
             <p
               className={`text-xl font-bold mt-1 ${
-                balanceNeto >= 0 ? 'text-[#0D786A]' : 'text-rose-600'
+                balanceNeto >= 0 ? 'text-marca' : 'text-rose-600'
               }`}
             >
               ${balanceNeto.toFixed(2)}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#0D786A] flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-neutral-100 text-marca flex items-center justify-center">
             <DollarSign className="w-5 h-5" />
           </div>
         </div>
@@ -291,7 +291,7 @@ export const ContabilidadPage: React.FC = () => {
               <input
                 type="date"
                 {...register('fecha')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.fecha && (
                 <p className="text-xs text-rose-500 mt-1">{errors.fecha.message}</p>
@@ -304,7 +304,7 @@ export const ContabilidadPage: React.FC = () => {
               </label>
               <select
                 {...register('tipo_movimiento')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="ingreso">Ingreso (+)</option>
                 <option value="egreso">Egreso (-)</option>
@@ -321,7 +321,7 @@ export const ContabilidadPage: React.FC = () => {
                 type="number"
                 step="0.01"
                 {...register('monto')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.monto && (
                 <p className="text-xs text-rose-500 mt-1">{errors.monto.message}</p>
@@ -336,7 +336,7 @@ export const ContabilidadPage: React.FC = () => {
                 type="text"
                 placeholder="MOV-001"
                 {...register('referenciaId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
             </div>
           </div>
@@ -347,7 +347,7 @@ export const ContabilidadPage: React.FC = () => {
             </label>
             <select
               {...register('empleadoId')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             >
               {empleados.map((e) => (
                 <option key={e.id} value={e.id}>
@@ -367,7 +367,7 @@ export const ContabilidadPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Registrar'}
             </button>

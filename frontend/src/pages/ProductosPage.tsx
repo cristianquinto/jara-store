@@ -151,7 +151,7 @@ export const ProductosPage: React.FC = () => {
       header: 'Producto',
       render: (p) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-teal-50 text-[#0D786A] flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-neutral-100 text-marca flex items-center justify-center font-bold text-xs shrink-0">
             <Package className="w-4 h-4" />
           </div>
           <div>
@@ -244,7 +244,7 @@ export const ProductosPage: React.FC = () => {
               <input
                 type="text"
                 {...register('nombreProducto')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
                 placeholder="Ej. dcas"
               />
               {errors.nombreProducto && (
@@ -259,7 +259,7 @@ export const ProductosPage: React.FC = () => {
               <input
                 type="text"
                 {...register('referencia')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
                 placeholder="REF-001"
               />
               {errors.referencia && (
@@ -275,7 +275,7 @@ export const ProductosPage: React.FC = () => {
               </label>
               <select
                 {...register('categoriaId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 {categorias.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -296,7 +296,7 @@ export const ProductosPage: React.FC = () => {
                 type="number"
                 step="0.01"
                 {...register('precio')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.precio && (
                 <p className="text-xs text-rose-500 mt-1">{errors.precio.message}</p>
@@ -312,7 +312,7 @@ export const ProductosPage: React.FC = () => {
               <input
                 type="number"
                 {...register('stock')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               />
               {errors.stock && (
                 <p className="text-xs text-rose-500 mt-1">{errors.stock.message}</p>
@@ -325,7 +325,7 @@ export const ProductosPage: React.FC = () => {
               </label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -340,7 +340,7 @@ export const ProductosPage: React.FC = () => {
             <textarea
               rows={2}
               {...register('descripcion')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               placeholder="Características y detalles técnicos..."
             />
           </div>
@@ -352,7 +352,7 @@ export const ProductosPage: React.FC = () => {
             <input
               type="url"
               {...register('imagenUrl')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               placeholder="https://..."
             />
             {errors.imagenUrl && (
@@ -370,7 +370,7 @@ export const ProductosPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Producto'}
             </button>

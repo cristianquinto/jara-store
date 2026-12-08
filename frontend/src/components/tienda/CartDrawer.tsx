@@ -65,7 +65,7 @@ export const CartDrawer: React.FC = () => {
 
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
-            <div className="w-16 h-16 rounded-2xl bg-teal-50 text-[#0D786A] flex items-center justify-center mb-4">
+            <div className="w-16 h-16 rounded-2xl bg-neutral-100 text-marca flex items-center justify-center mb-4">
               <ShoppingBag className="w-7 h-7" />
             </div>
             <p className="font-semibold text-slate-900">Tu carrito está vacío</p>
@@ -73,7 +73,7 @@ export const CartDrawer: React.FC = () => {
             <a
               href="/#coleccion"
               onClick={cerrarPanel}
-              className="mt-6 inline-flex px-6 py-3 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-colors"
+              className="mt-6 inline-flex px-6 py-3 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors"
             >
               Ver colección
             </a>
@@ -143,7 +143,7 @@ export const CartDrawer: React.FC = () => {
               <button
                 type="button"
                 onClick={irAlCheckout}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white font-semibold shadow-sm hover:shadow-md transition-all"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-marca hover:bg-marca-hover text-white font-semibold shadow-sm hover:shadow-md transition-all"
               >
                 Finalizar compra
               </button>

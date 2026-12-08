@@ -307,7 +307,7 @@ export const VentasPage: React.FC = () => {
               </label>
               <select
                 {...register('clientesId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 {clientes.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -323,7 +323,7 @@ export const VentasPage: React.FC = () => {
               </label>
               <select
                 {...register('empleadoId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 {empleados.map((e) => (
                   <option key={e.id} value={e.id}>
@@ -341,7 +341,7 @@ export const VentasPage: React.FC = () => {
               </label>
               <select
                 {...register('metodoPago')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="efectivo">Efectivo</option>
                 <option value="tarjeta">Tarjeta de Débito/Crédito</option>
@@ -356,7 +356,7 @@ export const VentasPage: React.FC = () => {
               </label>
               <select
                 {...register('tipoVenta')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="detal">Al Detal</option>
                 <option value="mayorista">Mayorista</option>
@@ -369,7 +369,7 @@ export const VentasPage: React.FC = () => {
               </label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="activa">activa / completed</option>
                 <option value="pendiente">pendiente</option>
@@ -394,7 +394,7 @@ export const VentasPage: React.FC = () => {
                     precioUnitario: firstP?.precio || 11.00,
                   });
                 }}
-                className="inline-flex items-center gap-1 text-xs text-[#0D786A] font-semibold hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs text-marca font-semibold hover:underline cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Agregar Ítem
@@ -460,7 +460,7 @@ export const VentasPage: React.FC = () => {
 
             <div className="flex justify-between items-center mt-4 pt-3 border-t border-slate-200 text-sm font-bold text-slate-800">
               <span>Total Calculado:</span>
-              <span className="text-base text-[#0D786A]">${calculatedTotal.toFixed(2)}</span>
+              <span className="text-base text-marca">${calculatedTotal.toFixed(2)}</span>
             </div>
           </div>
 
@@ -474,7 +474,7 @@ export const VentasPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Emitir Venta'}
             </button>
@@ -547,7 +547,7 @@ export const VentasPage: React.FC = () => {
 
             <div className="flex justify-between items-center text-sm font-bold text-slate-900 pt-1">
               <span>TOTAL PAGADO:</span>
-              <span className="text-base text-[#0D786A]">${Number(viewingItem.total).toFixed(2)}</span>
+              <span className="text-base text-marca">${Number(viewingItem.total).toFixed(2)}</span>
             </div>
 
             <div className="flex items-center justify-between pt-2">

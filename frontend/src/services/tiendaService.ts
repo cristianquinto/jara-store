@@ -53,7 +53,7 @@ export const tiendaService = {
     } catch (error) {
       // Sin backend no hay datos de contacto que mostrar; el formulario quedará deshabilitado.
       console.warn('No se pudo cargar la información de la tienda.', error);
-      return { nombre: 'GesCom', contactoDisponible: false };
+      return { nombre: 'The Strip Store', contactoDisponible: false };
     }
   },
 

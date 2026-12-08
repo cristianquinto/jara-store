@@ -131,7 +131,7 @@ export const UsuariosPage: React.FC = () => {
       header: 'USUARIO',
       render: (u) => (
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-teal-50 text-[#0D786A] flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-8 h-8 rounded-full bg-neutral-100 text-marca flex items-center justify-center font-bold text-xs shrink-0">
             {u.nombre.charAt(0)}
           </div>
           <div>
@@ -198,7 +198,7 @@ export const UsuariosPage: React.FC = () => {
             <input
               type="text"
               {...register('nombre')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             />
             {errors.nombre && (
               <p className="text-xs text-rose-500 mt-1">{errors.nombre.message}</p>
@@ -212,7 +212,7 @@ export const UsuariosPage: React.FC = () => {
             <input
               type="email"
               {...register('email')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             />
             {errors.email && (
               <p className="text-xs text-rose-500 mt-1">{errors.email.message}</p>
@@ -226,7 +226,7 @@ export const UsuariosPage: React.FC = () => {
               </label>
               <select
                 {...register('rolId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -240,7 +240,7 @@ export const UsuariosPage: React.FC = () => {
               <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -256,7 +256,7 @@ export const UsuariosPage: React.FC = () => {
               type="password"
               placeholder="••••••••"
               {...register('contrase_a')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
             />
           </div>
 
@@ -270,7 +270,7 @@ export const UsuariosPage: React.FC = () => {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Usuario'}
             </button>

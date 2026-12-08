@@ -73,7 +73,7 @@ const Seccion: React.FC<{ id: string; icon: React.ElementType; titulo: string; c
   children,
 }) => (
   <section id={id} className="scroll-mt-24 bg-white rounded-3xl border border-stone-100 shadow-sm p-7 md:p-9">
-    <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#0D786A] flex items-center justify-center">
+    <div className="w-12 h-12 rounded-2xl bg-neutral-100 text-marca flex items-center justify-center">
       <Icono className="w-6 h-6" />
     </div>
     <h2 className="mt-5 text-xl font-bold text-slate-900">{titulo}</h2>
@@ -99,7 +99,7 @@ export const ComoComprarPage: React.FC = () => {
         <section className="py-16 md:py-24">
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center max-w-2xl mx-auto">
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D786A]">Cómo comprar</span>
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-marca">Cómo comprar</span>
               <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">Compra fácil, rápido y con estilo</h1>
               <p className="mt-4 text-slate-500 text-lg">
                 Haz tu pedido en pocos minutos, sin registrarte, y paga como prefieras.
@@ -110,7 +110,7 @@ export const ComoComprarPage: React.FC = () => {
               {pasos.map(({ icon: Icono, titulo, texto }, i) => (
                 <li key={titulo} className="bg-white rounded-3xl border border-stone-100 shadow-sm p-7">
                   <div className="flex items-center justify-between">
-                    <div className="w-12 h-12 rounded-2xl bg-[#0D786A] text-white flex items-center justify-center">
+                    <div className="w-12 h-12 rounded-2xl bg-marca text-white flex items-center justify-center">
                       <Icono className="w-6 h-6" />
                     </div>
                     <span className="text-4xl font-extrabold text-stone-200 tabular-nums" aria-hidden="true">
@@ -126,7 +126,7 @@ export const ComoComprarPage: React.FC = () => {
             <div className="mt-10 text-center">
               <a
                 href="/#coleccion"
-                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white font-semibold shadow-lg shadow-teal-900/10 transition-colors"
+                className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-marca hover:bg-marca-hover text-white font-semibold shadow-lg shadow-black/10 transition-colors"
               >
                 Ver colección
                 <ArrowRight className="w-5 h-5" />
@@ -161,7 +161,7 @@ export const ComoComprarPage: React.FC = () => {
               <ul className="space-y-2 text-sm">
                 {POLITICAS.condicionesCambio.map((c) => (
                   <li key={c} className="flex gap-2">
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-[#0D786A] shrink-0" aria-hidden="true" />
+                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-marca shrink-0" aria-hidden="true" />
                     {c}
                   </li>
                 ))}
@@ -189,7 +189,7 @@ export const ComoComprarPage: React.FC = () => {
               ))}
             </div>
 
-            <div className="mt-12 rounded-3xl bg-slate-900 text-white px-8 py-10 text-center">
+            <div className="mt-12 rounded-3xl bg-marca text-white px-8 py-10 text-center">
               <h2 className="text-2xl font-bold">¿Tienes otra pregunta?</h2>
               <p className="mt-2 text-slate-300">Escríbenos y te ayudamos con tallas, pedidos o cambios.</p>
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">

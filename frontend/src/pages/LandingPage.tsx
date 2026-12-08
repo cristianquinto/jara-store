@@ -59,21 +59,21 @@ export const LandingPage: React.FC = () => {
       <PublicNavbar />
 
       {/* 1. Hero principal */}
-      <section className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+      <section className="relative overflow-hidden bg-marca text-white">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
           {/* Texto */}
           <div className="text-center lg:text-left">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/60 text-[#0D786A] text-xs font-semibold mb-6">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-white text-xs font-semibold uppercase tracking-[0.2em] mb-6">
               <Sparkles className="w-3.5 h-3.5" />
               <span>Nueva colección disponible</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-[1.05]">
               Descubre las últimas{' '}
-              <span className="text-[#0D786A]">tendencias en moda</span>
+              <span className="text-neutral-400">tendencias en moda</span>
             </h1>
 
-            <p className="mt-6 text-base md:text-lg text-slate-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            <p className="mt-6 text-base md:text-lg text-neutral-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
               Renueva tu estilo con nuestras prendas exclusivas. Diseños actuales, materiales de
               calidad y precios pensados para ti.
             </p>
@@ -81,14 +81,14 @@ export const LandingPage: React.FC = () => {
             <div className="mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
               <a
                 href="#coleccion"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-base font-semibold shadow-md hover:shadow-lg transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-neutral-200 text-marca text-base font-semibold transition-colors"
               >
                 <span>Ver colección</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
               <a
                 href="#coleccion"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-xl bg-white hover:bg-stone-100 text-slate-800 border border-stone-200 text-base font-medium transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center px-8 py-4 rounded-full border border-white/30 hover:border-white hover:bg-white/5 text-white text-base font-medium transition-colors"
               >
                 Comprar ahora
               </a>
@@ -100,22 +100,22 @@ export const LandingPage: React.FC = () => {
             <ImagenProducto
               src={unsplash('1483985988355-763728e1935b', 900)}
               alt="Mujer con bolsas de compras"
-              className="row-span-2 w-full h-full min-h-[22rem] rounded-3xl shadow-lg"
+              className="row-span-2 w-full h-full min-h-[22rem] rounded-3xl ring-1 ring-white/10"
             />
             <ImagenProducto
               src={unsplash('1490481651871-ab68de25d43d', 600)}
               alt="Perchero con prendas de temporada"
-              className="w-full aspect-square rounded-3xl shadow-md"
+              className="w-full aspect-square rounded-3xl ring-1 ring-white/10"
             />
             <ImagenProducto
               src={unsplash('1441986300917-64674bd600d8', 600)}
               alt="Interior de tienda de ropa"
-              className="w-full aspect-square rounded-3xl shadow-md"
+              className="w-full aspect-square rounded-3xl ring-1 ring-white/10"
             />
           </div>
         </div>
 
-        <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-teal-100/40 blur-3xl -z-10 rounded-full pointer-events-none" />
+        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] bg-white/5 blur-3xl rounded-full pointer-events-none" />
       </section>
 
       {/* Beneficios */}
@@ -123,7 +123,7 @@ export const LandingPage: React.FC = () => {
         <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
           {beneficios.map(({ icon: Icon, titulo, texto }) => (
             <div key={titulo} className="flex items-center gap-4">
-              <div className="w-12 h-12 shrink-0 rounded-xl bg-teal-50 text-[#0D786A] flex items-center justify-center">
+              <div className="w-12 h-12 shrink-0 rounded-xl bg-neutral-100 text-marca flex items-center justify-center">
                 <Icon className="w-5 h-5" />
               </div>
               <div>
@@ -139,7 +139,7 @@ export const LandingPage: React.FC = () => {
       <section id="coleccion" className="py-20 md:py-28 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center max-w-2xl mx-auto mb-14">
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#0D786A]">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-marca">
               Productos destacados
             </span>
             <h2 className="mt-3 text-3xl md:text-4xl font-extrabold tracking-tight">
@@ -160,7 +160,7 @@ export const LandingPage: React.FC = () => {
                   onClick={() => setCategoria(cat)}
                   className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
                     categoria === cat
-                      ? 'bg-slate-900 border-slate-900 text-white'
+                      ? 'bg-marca border-marca text-white'
                       : 'bg-white border-stone-200 text-slate-600 hover:border-slate-400 hover:text-slate-900'
                   }`}
                 >
@@ -183,21 +183,21 @@ export const LandingPage: React.FC = () => {
 
       {/* CTA final */}
       <section className="px-6 pb-20 md:pb-28">
-        <div className="max-w-7xl mx-auto rounded-3xl bg-slate-900 text-white px-8 py-16 md:py-20 text-center relative overflow-hidden">
+        <div className="max-w-7xl mx-auto rounded-3xl bg-marca text-white px-8 py-16 md:py-20 text-center relative overflow-hidden">
           <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight relative z-10">
             Compra fácil, rápido y con estilo
           </h2>
-          <p className="mt-4 text-slate-400 max-w-xl mx-auto relative z-10">
+          <p className="mt-4 text-neutral-400 max-w-xl mx-auto relative z-10">
             Encuentra tu próxima prenda favorita y recíbela sin complicaciones.
           </p>
           <a
             href="#coleccion"
-            className="relative z-10 mt-8 inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white font-semibold shadow-md transition-all"
+            className="relative z-10 mt-8 inline-flex items-center gap-2 px-8 py-4 rounded-full bg-white hover:bg-neutral-200 text-marca font-semibold transition-colors"
           >
             <ShoppingBag className="w-4 h-4" />
             <span>Comprar ahora</span>
           </a>
-          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-[#0D786A]/30 blur-3xl rounded-full pointer-events-none" />
+          <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-white/10 blur-3xl rounded-full pointer-events-none" />
         </div>
       </section>
 
