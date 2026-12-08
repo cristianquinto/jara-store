@@ -22,7 +22,7 @@ export const PublicNavbar: React.FC = () => {
               GesCom
             </span>
             <span className="text-[11px] font-normal text-slate-400 leading-tight">
-              Sistema de Gestión
+              Moda y estilo
             </span>
           </div>
         </Link>
@@ -34,8 +34,8 @@ export const PublicNavbar: React.FC = () => {
           <a href="/#coleccion" className="hover:text-[#0D786A] transition-colors">
             Colección
           </a>
-          <Link to="/planes" className="hover:text-[#0D786A] transition-colors">
-            Planes
+          <Link to="/como-comprar" className="hover:text-[#0D786A] transition-colors">
+            Cómo comprar
           </Link>
           <Link to="/contacto" className="hover:text-[#0D786A] transition-colors">
             Contacto

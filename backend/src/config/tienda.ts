@@ -12,6 +12,12 @@ export interface DatosTransferencia {
 
 export const NOMBRE_TIENDA = env("TIENDA_NOMBRE") ?? "GesCom Moda";
 
+// Datos públicos de contacto (se muestran en la web solo si están definidos).
+export const EMAIL_CONTACTO = env("TIENDA_EMAIL_CONTACTO");
+export const TELEFONO_TIENDA = env("TIENDA_TELEFONO");
+export const CIUDAD_TIENDA = env("TIENDA_CIUDAD");
+export const HORARIO_TIENDA = env("TIENDA_HORARIO");
+
 // Número de WhatsApp de la tienda en formato internacional, solo dígitos (ej. 573001234567).
 export const WHATSAPP_TIENDA = env("TIENDA_WHATSAPP")?.replace(/\D/g, "") || undefined;
 

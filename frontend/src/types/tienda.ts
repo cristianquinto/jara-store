@@ -64,3 +64,15 @@ export interface DatosTransferencia {
   titular: string;
   documento?: string;
 }
+
+/** Datos públicos de la tienda (GET /tienda/info). Los campos vacíos no se muestran. */
+export interface InfoTienda {
+  nombre: string;
+  whatsapp?: string;
+  email?: string;
+  telefono?: string;
+  ciudad?: string;
+  horario?: string;
+  /** false si el backend no tiene correo configurado: el formulario de contacto no puede enviar. */
+  contactoDisponible: boolean;
+}

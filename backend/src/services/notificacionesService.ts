@@ -137,3 +137,6 @@ export async function enviarMensajeContacto(m: MensajeContacto): Promise<boolean
   });
   return true;
 }
+
+// El formulario de contacto solo funciona si hay SMTP y un correo de destino.
+export const contactoDisponible = () => Boolean(SMTP.host && SMTP.from && EMAIL_AVISOS_TIENDA);

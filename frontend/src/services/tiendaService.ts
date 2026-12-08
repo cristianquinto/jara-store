@@ -1,7 +1,7 @@
 import api from './api';
 import { toNumber } from '../utils/format';
 import { productosDemo } from '../data/productosDemo';
-import type { PedidoTiendaPayload, PedidoTiendaRespuesta, ProductoTienda } from '../types/tienda';
+import type { InfoTienda, PedidoTiendaPayload, PedidoTiendaRespuesta, ProductoTienda } from '../types/tienda';
 
 interface ProductoTiendaApi {
   id: number;
@@ -44,6 +44,17 @@ export const tiendaService = {
       console.warn('No se pudo cargar el catálogo de la tienda, usando productos de muestra.', error);
     }
     return { productos: productosDemo, esDemo: true };
+  },
+
+  async getInfo(): Promise<InfoTienda> {
+    try {
+      const res = await api.get<InfoTienda>('/tienda/info');
+      return res.data;
+    } catch (error) {
+      // Sin backend no hay datos de contacto que mostrar; el formulario quedará deshabilitado.
+      console.warn('No se pudo cargar la información de la tienda.', error);
+      return { nombre: 'GesCom', contactoDisponible: false };
+    }
   },
 
   async crearPedido(payload: PedidoTiendaPayload): Promise<PedidoTiendaRespuesta> {

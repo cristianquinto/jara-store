@@ -1,100 +1,130 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Shield } from 'lucide-react';
+import { BookOpen, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { enlaceWhatsapp, useInfoTienda } from '../../hooks/useInfoTienda';
+import { POLITICAS } from '../../config/politicasTienda';
+
+const enlaceCls = 'hover:text-[#0D786A] transition-colors';
 
 export const PublicFooter: React.FC = () => {
+  const info = useInfoTienda();
+  const nombre = info?.nombre || 'GesCom';
+
   return (
-    <footer className="bg-white border-t border-slate-100 text-slate-500 text-sm">
-      <div className="max-w-7xl mx-auto px-6 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          {/* Brand Col */}
-          <div className="md:col-span-1 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#0D786A] flex items-center justify-center shadow-xs">
+    <footer className="bg-white border-t border-stone-200/70 text-slate-500 text-sm">
+      <div className="max-w-7xl mx-auto px-6 py-14">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
+          <div className="space-y-4">
+            <Link to="/" className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-xl bg-[#0D786A] flex items-center justify-center shadow-xs">
                 <BookOpen className="w-4 h-4 text-white stroke-[2.2]" />
-              </div>
-              <span className="font-bold text-slate-900 text-base">GesCom</span>
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Plataforma integral para gestión de inventarios, facturación, contabilidad y nómina
-              empresarial. Diseñado para optimizar procesos comerciales.
+              </span>
+              <span className="font-bold text-slate-900 text-base">{nombre}</span>
+            </Link>
+            <p className="leading-relaxed">
+              Descubre las últimas tendencias en moda y renueva tu estilo con nuestras prendas.
             </p>
           </div>
 
-          {/* Links Col 1 */}
-          <div>
-            <h4 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">
-              Módulos Principales
-            </h4>
-            <ul className="space-y-2 text-xs">
+          <nav aria-label="Tienda">
+            <h2 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">Tienda</h2>
+            <ul className="space-y-2.5">
               <li>
-                <Link to="/inventario" className="hover:text-[#0D786A] transition-colors">
-                  Control de Inventario
+                <a href="/#coleccion" className={enlaceCls}>
+                  Colección
+                </a>
+              </li>
+              <li>
+                <Link to="/checkout" className={enlaceCls}>
+                  Mi carrito
                 </Link>
               </li>
               <li>
-                <Link to="/ventas" className="hover:text-[#0D786A] transition-colors">
-                  Punto de Ventas & Facturación
-                </Link>
-              </li>
-              <li>
-                <Link to="/contabilidad" className="hover:text-[#0D786A] transition-colors">
-                  Libro Contable & Egresos
-                </Link>
-              </li>
-              <li>
-                <Link to="/cobranza" className="hover:text-[#0D786A] transition-colors">
-                  Gestión de Cobranzas
+                <Link to="/como-comprar" className={enlaceCls}>
+                  Cómo comprar
                 </Link>
               </li>
             </ul>
-          </div>
+          </nav>
 
-          {/* Links Col 2 */}
-          <div>
-            <h4 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">
-              Recursos
-            </h4>
-            <ul className="space-y-2 text-xs">
+          <nav aria-label="Ayuda">
+            <h2 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">Ayuda</h2>
+            <ul className="space-y-2.5">
               <li>
-                <Link to="/planes" className="hover:text-[#0D786A] transition-colors">
-                  Planes & Tarifas
+                <Link to="/como-comprar#pagos" className={enlaceCls}>
+                  Medios de pago
                 </Link>
               </li>
               <li>
-                <Link to="/login" className="hover:text-[#0D786A] transition-colors">
-                  Acceso al Sistema
+                <Link to="/como-comprar#envios" className={enlaceCls}>
+                  Envíos
                 </Link>
               </li>
               <li>
-                <Link to="/contacto" className="hover:text-[#0D786A] transition-colors">
+                <Link to="/como-comprar#cambios" className={enlaceCls}>
+                  Cambios ({POLITICAS.diasCambio} días)
+                </Link>
+              </li>
+              <li>
+                <Link to="/contacto" className={enlaceCls}>
                   Contacto
                 </Link>
               </li>
+            </ul>
+          </nav>
+
+          <div>
+            <h2 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">Contáctanos</h2>
+            <ul className="space-y-2.5">
+              {info?.whatsapp && (
+                <li>
+                  <a
+                    href={enlaceWhatsapp(info.whatsapp)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-2 ${enlaceCls}`}
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#0D786A]" />
+                    WhatsApp
+                  </a>
+                </li>
+              )}
+              {info?.telefono && (
+                <li className="inline-flex items-center gap-2">
+                  <Phone className="w-4 h-4 text-[#0D786A]" />
+                  {info.telefono}
+                </li>
+              )}
+              {info?.email && (
+                <li>
+                  <a href={`mailto:${info.email}`} className={`inline-flex items-center gap-2 ${enlaceCls}`}>
+                    <Mail className="w-4 h-4 text-[#0D786A]" />
+                    {info.email}
+                  </a>
+                </li>
+              )}
+              {info?.ciudad && (
+                <li className="inline-flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-[#0D786A]" />
+                  {info.ciudad}
+                </li>
+              )}
               <li>
-                <span className="text-slate-400">Términos del Servicio</span>
+                <Link to="/contacto" className={enlaceCls}>
+                  Escríbenos un mensaje
+                </Link>
               </li>
             </ul>
           </div>
-
-          {/* Contact Col */}
-          <div>
-            <h4 className="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-4">
-              Seguridad & Soporte
-            </h4>
-            <div className="flex items-center gap-2 text-xs text-emerald-700 bg-emerald-50 px-3 py-2 rounded-xl mb-3 border border-emerald-100">
-              <Shield className="w-4 h-4 shrink-0 text-[#0D786A]" />
-              <span>Conexión cifrada JWT con Prisma ORM</span>
-            </div>
-            <p className="text-xs text-slate-400">soporte@gescom.com</p>
-          </div>
         </div>
 
-        <div className="border-t border-slate-100 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400">
-          <p>© {new Date().getFullYear()} GesCom - Sistema de Gestión Empresarial. Todos los derechos reservados.</p>
-          <p className="flex items-center gap-1 mt-2 sm:mt-0">
-            Diseñado con precisión en React & Tailwind CSS
+        <div className="border-t border-stone-100 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+          <p>
+            © {new Date().getFullYear()} {nombre}. Todos los derechos reservados.
           </p>
+          <Link to="/login" className="hover:text-slate-600 transition-colors">
+            Acceso empleados
+          </Link>
         </div>
       </div>
     </footer>

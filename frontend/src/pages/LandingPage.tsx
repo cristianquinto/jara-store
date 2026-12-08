@@ -7,10 +7,11 @@ import { ProductCard } from '../components/tienda/ProductCard';
 import { unsplash } from '../data/productosDemo';
 import { tiendaService } from '../services/tiendaService';
 import type { ProductoTienda } from '../types/tienda';
+import { POLITICAS } from '../config/politicasTienda';
 
 const beneficios = [
   { icon: Truck, titulo: 'Envío a todo el país', texto: 'Recibe tu pedido en la puerta de tu casa.' },
-  { icon: RotateCcw, titulo: 'Cambios fáciles', texto: 'Tienes 30 días para cambiar tu prenda.' },
+  { icon: RotateCcw, titulo: 'Cambios fáciles', texto: `Tienes ${POLITICAS.diasCambio} días para cambiar tu prenda.` },
   { icon: ShieldCheck, titulo: 'Pago seguro', texto: 'Tus datos protegidos en cada compra.' },
 ];
 

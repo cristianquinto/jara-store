@@ -1,8 +1,16 @@
 import { Request, Response } from "express";
 import { pedidoTiendaSchema } from "../validations/tiendaValidation";
 import { crearPedidoTiendaService, PedidoTiendaError } from "../services/tiendaService";
-import { avisarPedidoNuevo } from "../services/notificacionesService";
-import { DATOS_TRANSFERENCIA, WHATSAPP_TIENDA } from "../config/tienda";
+import { avisarPedidoNuevo, contactoDisponible } from "../services/notificacionesService";
+import {
+  CIUDAD_TIENDA,
+  DATOS_TRANSFERENCIA,
+  EMAIL_CONTACTO,
+  HORARIO_TIENDA,
+  NOMBRE_TIENDA,
+  TELEFONO_TIENDA,
+  WHATSAPP_TIENDA,
+} from "../config/tienda";
 
 export const crearPedidoTienda = async (req: Request, res: Response) => {
   const resultado = pedidoTiendaSchema.safeParse(req.body);
@@ -31,4 +39,17 @@ export const crearPedidoTienda = async (req: Request, res: Response) => {
     }
     res.status(500).json({ mensaje: "No pudimos registrar tu pedido. Intenta de nuevo en unos minutos." });
   }
+};
+
+// Datos públicos de la tienda para las páginas de contacto y ayuda (GET /tienda/info).
+export const getInfoTienda = (_req: Request, res: Response) => {
+  res.json({
+    nombre: NOMBRE_TIENDA,
+    whatsapp: WHATSAPP_TIENDA,
+    email: EMAIL_CONTACTO,
+    telefono: TELEFONO_TIENDA,
+    ciudad: CIUDAD_TIENDA,
+    horario: HORARIO_TIENDA,
+    contactoDisponible: contactoDisponible(),
+  });
 };

@@ -10,7 +10,7 @@ import { CargandoPagina } from './components/CargandoPagina';
 import { LandingPage } from './pages/LandingPage';
 
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));
-const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const ComoComprarPage = lazy(() => import('./pages/ComoComprarPage').then((m) => ({ default: m.ComoComprarPage })));
 const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })));
 const DashboardPage = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
@@ -45,7 +45,9 @@ export default function App() {
         {/* Rutas Públicas */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/planes" element={<AboutPage />} />
+        <Route path="/como-comprar" element={<ComoComprarPage />} />
+        {/* Antes era la página de planes de GesCom: se mantiene para no romper enlaces guardados */}
+        <Route path="/planes" element={<Navigate to="/como-comprar" replace />} />
         <Route path="/contacto" element={<ContactPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
 
