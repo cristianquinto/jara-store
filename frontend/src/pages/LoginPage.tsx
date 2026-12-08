@@ -8,6 +8,8 @@ import { loginSchema, LoginForm } from '../validations/loginSchema';
 import { useAuth } from '../context/authContext';
 import { rolFromUsuario } from '../utils/roles';
 
+const MODO_DESARROLLO = import.meta.env.DEV;
+
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const { login } = useAuth();
@@ -21,10 +23,10 @@ export const LoginPage: React.FC = () => {
     formState: { errors },
   } = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: 'admin@gescom.com',
-      contrase_a: 'admin123',
-    },
+    // Solo en desarrollo se precargan las credenciales de prueba; en producción el formulario empieza vacío.
+    defaultValues: MODO_DESARROLLO
+      ? { email: 'admin@gescom.com', contrase_a: 'admin123' }
+      : { email: '', contrase_a: '' },
   });
 
   const onSubmit = async (data: LoginForm) => {
@@ -147,7 +149,8 @@ export const LoginPage: React.FC = () => {
             </div>
           </form>
 
-          {/* Quick Access Credentials */}
+          {/* Credenciales de prueba: solo en desarrollo (npm run dev), nunca en el sitio publicado */}
+          {MODO_DESARROLLO && (
           <div className="mt-6 pt-6 border-t border-slate-100">
             <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider text-center mb-3">
               Credenciales de prueba rápida
@@ -169,6 +172,7 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
           </div>
+          )}
         </div>
 
         <div className="text-center mt-6">
