@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Tags, Plus } from 'lucide-react';
+import { Tags } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -26,6 +28,8 @@ export const CategoriasPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Categoria | null>(null);
   const [viewingItem, setViewingItem] = useState<Categoria | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
@@ -41,23 +45,31 @@ export const CategoriasPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const list = await categoriasService.getAll();
-      setCategorias(list);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const list = await categoriasService.getAll();
+        if (!vigente) return;
+        setCategorias(list);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       nombre: '',
@@ -68,6 +80,7 @@ export const CategoriasPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Categoria) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       nombre: item.nombre,
@@ -78,25 +91,23 @@ export const CategoriasPage: React.FC = () => {
   };
 
   const onSubmit = async (data: CategoriaFormValues) => {
-    try {
-      if (editingItem) {
-        await categoriasService.update(editingItem.id, data as any);
-      } else {
-        await categoriasService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? categoriasService.update(editingItem.id, data) : categoriasService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await categoriasService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => categoriasService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Categoria>[] = [
@@ -138,7 +149,9 @@ export const CategoriasPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Familias de Productos"
         columns={columns}
         data={categorias}
@@ -158,6 +171,7 @@ export const CategoriasPage: React.FC = () => {
         subtitle="Ingresa el nombre y descripción para la familia de productos"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Nombre de la Categoría

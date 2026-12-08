@@ -115,7 +115,7 @@ export const eliminarCliente = async (req: Request, res: Response) => {
       return res.status(400).json({ mensaje: "El ID debe ser un número" });
     }
 
-    const cliente = await eliminarClienteService(id);
+    const cliente = await eliminarClienteService(id, req.usuarios?.id);
     res.status(200).json({
       mensaje: "Cliente eliminado correctamente",
       cliente,

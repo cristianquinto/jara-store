@@ -109,3 +109,31 @@ export async function avisarPedidoNuevo(p: PedidoParaAviso): Promise<void> {
     if (r.status === "rejected") console.error(`[avisos] No se pudo enviar un correo del pedido ${p.folio}:`, r.reason);
   }
 }
+
+export interface MensajeContacto {
+  nombre: string;
+  email: string;
+  asunto: string;
+  mensaje: string;
+}
+
+/**
+ * Reenvía un mensaje del formulario de contacto al correo de la tienda.
+ * Devuelve false si el correo no está configurado (SMTP o TIENDA_EMAIL_AVISOS).
+ */
+export async function enviarMensajeContacto(m: MensajeContacto): Promise<boolean> {
+  const t = obtenerTransporte();
+  if (!t || !EMAIL_AVISOS_TIENDA) return false;
+  await t.sendMail({
+    from: SMTP.from,
+    to: EMAIL_AVISOS_TIENDA,
+    replyTo: m.email,
+    subject: `Contacto web: ${m.asunto}`,
+    html: `
+      <p><strong>${esc(m.nombre)}</strong> (${esc(m.email)}) escribió desde el formulario de contacto:</p>
+      <p><strong>Asunto:</strong> ${esc(m.asunto)}</p>
+      <p style="white-space:pre-wrap">${esc(m.mensaje)}</p>
+      <p style="color:#888">Responde a este correo para contestarle directamente.</p>`,
+  });
+  return true;
+}

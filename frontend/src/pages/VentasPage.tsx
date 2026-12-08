@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { ShoppingCart, Plus, Trash2, Receipt, FileText, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
 import { Alert } from '../components/ui/Alert';
-import { apiMessage, runMutation } from '../utils/http';
+import { runMutation } from '../utils/http';
+import { primerErrorDeFormulario } from '../utils/formErrors';
 import { ventasService } from '../services/ventasService';
 import { clientesService } from '../services/clientesService';
 import { empleadosService } from '../services/empleadosService';
@@ -46,13 +47,13 @@ export const VentasPage: React.FC = () => {
   const [viewingItem, setViewingItem] = useState<Venta | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
     control,
     handleSubmit,
     reset,
-    watch,
     setValue,
     formState: { errors },
   } = useForm<z.input<typeof ventaSchema>, unknown, VentaFormValues>({
@@ -72,37 +73,45 @@ export const VentasPage: React.FC = () => {
     name: 'items',
   });
 
-  const watchedItems = watch('items');
+  const watchedItems = useWatch({ control, name: 'items' }) ?? [];
 
   const calculatedTotal = watchedItems.reduce((acc, item) => {
     return acc + (Number(item.cantidad) || 0) * (Number(item.precioUnitario) || 0);
   }, 0);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [vList, cList, eList, pList] = await Promise.all([
-        ventasService.getAll(),
-        clientesService.getAll(),
-        empleadosService.getAll(),
-        productosService.getAll(),
-      ]);
-      setVentas(vList);
-      setClientes(cList);
-      setEmpleados(eList);
-      setProductos(pList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [vList, cList, eList, pList] = await Promise.all([
+          ventasService.getAll(),
+          clientesService.getAll(),
+          empleadosService.getAll(),
+          productosService.getAll(),
+        ]);
+        if (!vigente) return;
+        setVentas(vList);
+        setClientes(cList);
+        setEmpleados(eList);
+        setProductos(pList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     const firstProd = productos[0];
     reset({
@@ -123,6 +132,7 @@ export const VentasPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Venta) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       clientesId: item.clientesId,
@@ -184,11 +194,11 @@ export const VentasPage: React.FC = () => {
 
   const handleDelete = async () => {
     if (!deletingId) return;
-    const result = await runMutation(() => ventasService.delete(deletingId), setFormError);
-    if (result !== null) {
-      setDeletingId(null);
-      loadData();
-    }
+    const id = deletingId;
+    setDeletingId(null);
+    // El error se muestra sobre la tabla: el modal de edición está cerrado al borrar.
+    const result = await runMutation(() => ventasService.delete(id), setErrorAccion);
+    if (result !== null) loadData();
   };
 
   const columns: Column<Venta>[] = [
@@ -263,6 +273,7 @@ export const VentasPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
         title="Historial de Ventas"
         columns={columns}
@@ -288,7 +299,7 @@ export const VentasPage: React.FC = () => {
         maxWidth="xl"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <Alert message={formError} />
+          <Alert message={formError ?? primerErrorDeFormulario(errors)} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">

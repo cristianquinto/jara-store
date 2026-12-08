@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+/* eslint-disable react-refresh/only-export-components -- el proveedor y su hook useAuth van juntos a propósito */
+import { createContext, useContext, useState, ReactNode } from 'react';
 import { Usuario } from '../types';
 import { authService, LoginCredentials } from '../services/authService';
 import { rolFromUsuario } from '../utils/roles';
@@ -19,18 +20,13 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [usuario, setUsuario] = useState<Usuario | null>(null);
-  const [rolActivo, setRolActivo] = useState<'Admin' | 'Cliente'>('Admin');
-  const [cargando, setCargando] = useState(true);
-
-  useEffect(() => {
+  // La sesión guardada se lee de localStorage al crear el estado (es síncrono, no hace falta un efecto).
+  const [usuario, setUsuario] = useState<Usuario | null>(() => {
     const current = authService.getCurrentUser();
-    if (current && authService.isAuthenticated()) {
-      setUsuario(current);
-      setRolActivo(rolFromUsuario(current));
-    }
-    setCargando(false);
-  }, []);
+    return current && authService.isAuthenticated() ? current : null;
+  });
+  const [rolActivo, setRolActivo] = useState<'Admin' | 'Cliente'>(() => rolFromUsuario(usuario));
+  const cargando = false;
 
   const login = async (credentials: LoginCredentials) => {
     const res = await authService.login(credentials);

@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { CreditCard, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
+import { Clock, CheckCircle2 } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -22,6 +24,15 @@ const cobranzaSchema = z.object({
 
 type CobranzaFormValues = z.infer<typeof cobranzaSchema>;
 
+// Fecha de hoy y fecha de cobro a 30 días (formato del <input type="date">).
+function fechasPorDefecto() {
+  const hoy = new Date();
+  const cobro = new Date(hoy);
+  cobro.setDate(cobro.getDate() + 30);
+  const iso = (d: Date) => d.toISOString().split('T')[0];
+  return { fecha_ingreso: iso(hoy), fecha_cobro: iso(cobro) };
+}
+
 export const CobranzaPage: React.FC = () => {
   const [cobranzas, setCobranzas] = useState<Cobranza[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
@@ -31,6 +42,8 @@ export const CobranzaPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Cobranza | null>(null);
   const [viewingItem, setViewingItem] = useState<Cobranza | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
@@ -41,33 +54,39 @@ export const CobranzaPage: React.FC = () => {
     resolver: zodResolver(cobranzaSchema),
     defaultValues: {
       clienteId: 1,
-      fecha_ingreso: new Date().toISOString().split('T')[0],
-      fecha_cobro: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      ...fechasPorDefecto(),
       monto: 0,
       metodo_pago: 'transferencia',
       estado: 'activo',
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [cobList, clList] = await Promise.all([
-        cobranzasService.getAll(),
-        clientesService.getAll(),
-      ]);
-      setCobranzas(cobList);
-      setClientes(clList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [cobList, clList] = await Promise.all([
+          cobranzasService.getAll(),
+          clientesService.getAll(),
+        ]);
+        if (!vigente) return;
+        setCobranzas(cobList);
+        setClientes(clList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const totalPorCobrar = cobranzas
     .filter((c) => c.estado === 'activo' || c.estado === 'pendiente')
@@ -78,11 +97,11 @@ export const CobranzaPage: React.FC = () => {
     .reduce((acc, c) => acc + Number(c.monto), 0);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       clienteId: clientes[0]?.id || 1,
-      fecha_ingreso: new Date().toISOString().split('T')[0],
-      fecha_cobro: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      ...fechasPorDefecto(),
       monto: 0,
       metodo_pago: 'transferencia',
       estado: 'activo',
@@ -91,6 +110,7 @@ export const CobranzaPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Cobranza) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       clienteId: item.clienteId,
@@ -104,25 +124,23 @@ export const CobranzaPage: React.FC = () => {
   };
 
   const onSubmit = async (data: CobranzaFormValues) => {
-    try {
-      if (editingItem) {
-        await cobranzasService.update(editingItem.id, data as any);
-      } else {
-        await cobranzasService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? cobranzasService.update(editingItem.id, data) : cobranzasService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await cobranzasService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => cobranzasService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Cobranza>[] = [
@@ -204,7 +222,9 @@ export const CobranzaPage: React.FC = () => {
         </div>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Cuentas por Cobrar"
         columns={columns}
         data={cobranzas}
@@ -227,6 +247,7 @@ export const CobranzaPage: React.FC = () => {
         subtitle="Asigna el cliente y condiciones del compromiso de pago"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Cliente Deudor

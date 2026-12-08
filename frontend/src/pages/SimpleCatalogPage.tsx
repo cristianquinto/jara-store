@@ -62,20 +62,27 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
     defaultValues: { nombre: '', descripcion: '', estado: 'activo' },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      setItems(await service.getAll());
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const lista = await service.getAll();
+        if (vigente) setItems(lista);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [service, recarga]);
 
   const handleOpenCreate = () => {
     setEditingItem(null);

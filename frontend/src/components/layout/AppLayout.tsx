@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Navbar } from './Navbar';
 import { X } from 'lucide-react';
+import { CargandoPagina } from '../CargandoPagina';
 
 export const AppLayout: React.FC = () => {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
@@ -41,7 +42,10 @@ export const AppLayout: React.FC = () => {
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar onMobileMenuToggle={() => setMobileSidebarOpen(true)} />
         <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto">
-          <Outlet />
+          {/* El menú y la barra superior quedan visibles mientras carga la página */}
+          <Suspense fallback={<CargandoPagina />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

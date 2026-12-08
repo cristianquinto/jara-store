@@ -68,7 +68,7 @@ export const authService = {
       return data;
     } catch (error) {
       if (!isNetworkError(error) && axios.isAxiosError(error) && error.response) {
-        throw new Error(apiMessage(error, 'Credenciales inválidas'));
+        throw new Error(apiMessage(error, 'Credenciales inválidas'), { cause: error });
       }
       const demo = demoUser(credentials.email);
       localStorage.setItem('token', demo.token);

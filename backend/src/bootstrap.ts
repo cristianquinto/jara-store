@@ -33,9 +33,60 @@ async function ensureUsuario(params: {
   });
 }
 
+const EN_PRODUCCION = process.env.NODE_ENV === "production";
+
+const CUENTAS_DEMO = [
+  { email: "admin@gescom.com", password: "admin123" },
+  { email: "cliente@gescom.com", password: "cliente123" },
+];
+
+// En producción no se crean cuentas demo. El primer Admin sale de ADMIN_EMAIL / ADMIN_PASSWORD.
+async function asegurarAdminInicial(adminRolId: number) {
+  const hayAdmin = await prisma.usuarios.count({ where: { rolId: adminRolId, estado: "activo" } });
+  if (hayAdmin > 0) return;
+
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (!email || !password || password.length < 10) {
+    console.warn(
+      "[inicio] No hay ningún Admin activo. Define ADMIN_EMAIL y ADMIN_PASSWORD (mínimo 10 caracteres) en .env y reinicia para crearlo."
+    );
+    return;
+  }
+  await ensureUsuario({ nombre: "Administrador", email, password, rolId: adminRolId });
+  console.info(`[inicio] Se creó el Admin inicial ${email}. Ya puedes quitar ADMIN_PASSWORD del .env.`);
+}
+
+// Avisa si las cuentas demo siguen existiendo con su contraseña de ejemplo (que aparece en el código).
+async function advertirCuentasDemo() {
+  for (const cuenta of CUENTAS_DEMO) {
+    const usuario = await prisma.usuarios.findUnique({
+      where: { email: cuenta.email },
+      select: { estado: true, contrase_a: true },
+    });
+    if (usuario?.estado === "activo" && (await bcrypt.compare(cuenta.password, usuario.contrase_a))) {
+      console.warn(
+        `[seguridad] La cuenta demo ${cuenta.email} sigue activa con la contraseña "${cuenta.password}". ` +
+          "Cámbiala o desactívala desde el módulo Usuarios."
+      );
+    }
+  }
+}
+
 export async function bootstrapDemoData() {
   const adminRol = await ensureRole("Admin", "Administrador total del sistema");
   const clienteRol = await ensureRole("Cliente", "Acceso de consulta para clientes");
+
+  // Empleado al que se asignan las ventas de la tienda en línea
+  await asegurarEmpleadoTienda();
+
+  if (EN_PRODUCCION) {
+    await asegurarAdminInicial(adminRol.id);
+    await advertirCuentasDemo();
+    return;
+  }
+
+  // ── Solo en desarrollo: cuentas y datos de demostración ──
 
   await ensureUsuario({
     nombre: "Administrador GesCom",
@@ -90,9 +141,6 @@ export async function bootstrapDemoData() {
       },
     });
   }
-
-  // Empleado al que se asignan las ventas de la tienda en línea
-  await asegurarEmpleadoTienda();
 
   let categoria = await prisma.categorias.findFirst({
     where: { nombre: { equals: "General", mode: "insensitive" } },

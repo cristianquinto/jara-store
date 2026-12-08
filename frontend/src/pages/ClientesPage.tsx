@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { UserCheck, Phone, Mail, MapPin } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -33,6 +34,8 @@ export const ClientesPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Cliente | null>(null);
   const [viewingItem, setViewingItem] = useState<Cliente | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
@@ -53,23 +56,31 @@ export const ClientesPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const list = await clientesService.getAll();
-      setClientes(list);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const list = await clientesService.getAll();
+        if (!vigente) return;
+        setClientes(list);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       tipo_documento: 'CC',
@@ -87,6 +98,7 @@ export const ClientesPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Cliente) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       tipo_documento: item.tipo_documento,
@@ -104,25 +116,23 @@ export const ClientesPage: React.FC = () => {
   };
 
   const onSubmit = async (data: ClienteFormValues) => {
-    try {
-      if (editingItem) {
-        await clientesService.update(editingItem.id, data as any);
-      } else {
-        await clientesService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? clientesService.update(editingItem.id, data) : clientesService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await clientesService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => clientesService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Cliente>[] = [
@@ -187,7 +197,9 @@ export const ClientesPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Directorio de Clientes"
         columns={columns}
         data={clientes}
@@ -210,6 +222,7 @@ export const ClientesPage: React.FC = () => {
         maxWidth="lg"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Nombres</label>

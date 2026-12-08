@@ -7,7 +7,7 @@ import { folioVenta, toNumber } from '../utils/format';
 const normalizeVenta = (item: Venta): Venta => ({
   ...item,
   total: toNumber(item.total),
-  folio: item.folio || folioVenta(item.id, item.fecha),
+  folio: item.folio || folioVenta(item.id),
   venta_producto: item.venta_producto?.map((vp) => {
     const qty = toNumber(vp.cantidad, 1);
     const unit = toNumber(vp.precioUnitario ?? vp.precio_unitario ?? vp.productos?.precio);
@@ -73,7 +73,7 @@ export const ventasService = {
         const newId = Math.max(0, ...current.map((v) => v.id)) + 1;
         const created: Venta = {
           id: newId,
-          folio: folioVenta(newId, data.fecha),
+          folio: folioVenta(newId),
           clientesId: data.clientesId,
           empleadoId: data.empleadoId,
           fecha: data.fecha || new Date().toISOString(),

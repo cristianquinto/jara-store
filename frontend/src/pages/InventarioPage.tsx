@@ -2,8 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Package, Plus, AlertCircle, ArrowUpRight, DollarSign } from 'lucide-react';
+import { Package } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
+import { useAuth } from '../context/authContext';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -31,6 +34,11 @@ export const InventarioPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Inventario | null>(null);
   const [viewingItem, setViewingItem] = useState<Inventario | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  // Un Cliente solo consulta: el backend rechaza crear, editar o borrar si no eres Admin.
+  const { rolActivo } = useAuth();
+  const puedeEditar = rolActivo === 'Admin';
 
   const {
     register,
@@ -48,27 +56,35 @@ export const InventarioPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [invList, prodList] = await Promise.all([
-        inventariosService.getAll(),
-        productosService.getAll(),
-      ]);
-      setInventarios(invList);
-      setProductos(prodList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [invList, prodList] = await Promise.all([
+          inventariosService.getAll(),
+          productosService.getAll(),
+        ]);
+        if (!vigente) return;
+        setInventarios(invList);
+        setProductos(prodList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       productoId: productos[0]?.id || 1,
@@ -81,6 +97,7 @@ export const InventarioPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Inventario) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       productoId: item.productoId,
@@ -93,25 +110,23 @@ export const InventarioPage: React.FC = () => {
   };
 
   const onSubmit = async (data: InventarioFormValues) => {
-    try {
-      if (editingItem) {
-        await inventariosService.update(editingItem.id, data);
-      } else {
-        await inventariosService.create(data);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? inventariosService.update(editingItem.id, data) : inventariosService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await inventariosService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => inventariosService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Inventario>[] = [
@@ -199,7 +214,9 @@ export const InventarioPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Inventario Activo"
         columns={columns}
         data={inventarios}
@@ -207,11 +224,11 @@ export const InventarioPage: React.FC = () => {
           const prod = i.productos || productos.find((p) => p.id === i.productoId);
           return `${prod?.nombreProducto || ''} ${prod?.referencia || ''} ${i.estado}`;
         }}
-        onAddNew={handleOpenCreate}
+        onAddNew={puedeEditar ? handleOpenCreate : undefined}
         addNewLabel="Nuevo Registro"
         onView={(i) => setViewingItem(i)}
-        onEdit={handleOpenEdit}
-        onDelete={(i) => setDeletingId(i.id)}
+        onEdit={puedeEditar ? handleOpenEdit : undefined}
+        onDelete={puedeEditar ? (i) => setDeletingId(i.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}
@@ -222,6 +239,7 @@ export const InventarioPage: React.FC = () => {
         subtitle="Completa los datos del producto y sus valores de comercialización"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Producto Relacionado

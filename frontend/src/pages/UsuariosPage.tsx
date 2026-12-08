@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Shield, User, Mail, Lock } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -33,6 +32,7 @@ export const UsuariosPage: React.FC = () => {
   const [viewingItem, setViewingItem] = useState<Usuario | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
@@ -50,24 +50,32 @@ export const UsuariosPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [uList, rList] = await Promise.all([usuariosService.getAll(), rolesService.getAll()]);
-      setUsuarios(uList);
-      setRoles(rList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [uList, rList] = await Promise.all([usuariosService.getAll(), rolesService.getAll()]);
+        if (!vigente) return;
+        setUsuarios(uList);
+        setRoles(rList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       nombre: '',
@@ -80,6 +88,7 @@ export const UsuariosPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Usuario) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       nombre: item.nombre,
@@ -92,25 +101,23 @@ export const UsuariosPage: React.FC = () => {
   };
 
   const onSubmit = async (data: UsuarioFormValues) => {
-    try {
-      if (editingItem) {
-        await usuariosService.update(editingItem.id, data as any);
-      } else {
-        await usuariosService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? usuariosService.update(editingItem.id, data) : usuariosService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await usuariosService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => usuariosService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Usuario>[] = [
@@ -161,7 +168,9 @@ export const UsuariosPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Cuentas del Sistema"
         columns={columns}
         data={usuarios}
@@ -181,6 +190,7 @@ export const UsuariosPage: React.FC = () => {
         subtitle="Asigna permisos y datos de acceso para el usuario"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
               Nombre Completo

@@ -1,7 +1,7 @@
 import { rateLimit } from "express-rate-limit";
 
 // Nota: si el backend se publica detrás de un proxy (Nginx, Render, Railway...),
-// hay que activar app.set("trust proxy", 1) para que el límite se aplique por IP real.
+// define TRUST_PROXY=1 en .env para que el límite se aplique por IP real (ver index.ts).
 
 // Login: frena ataques de fuerza bruta. Solo cuentan los intentos fallidos.
 export const limiteLogin = rateLimit({
@@ -21,4 +21,13 @@ export const limitePedidosTienda = rateLimit({
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: { mensaje: "Has hecho varios pedidos seguidos. Espera unos minutos antes de enviar otro." },
+});
+
+// Formulario de contacto (público): evita que lo usen para enviar spam al correo de la tienda.
+export const limiteContacto = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { mensaje: "Enviaste varios mensajes seguidos. Espera unos minutos antes de escribir de nuevo." },
 });

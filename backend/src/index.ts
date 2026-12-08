@@ -21,13 +21,21 @@ import tiendaRoutes from "./routes/tiendaRoutes";
 import { loginUsuario } from "./controllers/usuariosController";
 import { authMiddleware } from "./middlewares/authMiddleware";
 import { soloAdmin, lecturaLibreEscrituraAdmin } from "./middlewares/rolesMiddleware";
-import { limiteLogin } from "./middlewares/rateLimitMiddleware";
+import { limiteContacto, limiteLogin } from "./middlewares/rateLimitMiddleware";
+import { enviarContacto } from "./controllers/contactoController";
 import { bootstrapDemoData } from "./bootstrap";
 
 dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Detrás de un proxy (Nginx, Render, Railway...) hay que indicarlo para que el límite de
+// peticiones use la IP real del visitante. TRUST_PROXY=1 significa "un proxy delante".
+if (process.env.TRUST_PROXY) {
+  const valor = process.env.TRUST_PROXY.trim();
+  app.set("trust proxy", /^\d+$/.test(valor) ? Number(valor) : valor);
+}
 
 // Middlewares globales
 app.use(helmet());
@@ -36,6 +44,9 @@ app.use(express.json());
 
 // Auth
 app.post("/login", limiteLogin, loginUsuario);
+
+// Formulario de contacto de la web (público)
+app.post("/contacto", limiteContacto, enviarContacto);
 
 // Registro de endpoints de la API
 

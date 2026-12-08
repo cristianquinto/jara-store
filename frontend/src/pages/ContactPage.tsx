@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Mail, MapPin, Phone, Send, CheckCircle2 } from 'lucide-react';
+import { Mail, MapPin, Phone, Send, CheckCircle2, Loader2 } from 'lucide-react';
 import { PublicNavbar } from '../components/layout/PublicNavbar';
 import { PublicFooter } from '../components/layout/PublicFooter';
+import { Alert } from '../components/ui/Alert';
+import api from '../services/api';
+import { apiMessage } from '../utils/http';
 
 const contactSchema = z.object({
   nombre: z.string().min(2, 'Ingresa tu nombre'),
@@ -17,18 +20,26 @@ type ContactForm = z.infer<typeof contactSchema>;
 
 export const ContactPage: React.FC = () => {
   const [sent, setSent] = useState(false);
+  const [errorEnvio, setErrorEnvio] = useState<string | null>(null);
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<z.input<typeof contactSchema>, unknown, ContactForm>({
     resolver: zodResolver(contactSchema),
   });
 
-  const onSubmit = (_data: ContactForm) => {
-    setSent(true);
-    reset();
+  // El backend reenvía el mensaje al correo de la tienda (POST /contacto).
+  const onSubmit = async (data: ContactForm) => {
+    setErrorEnvio(null);
+    try {
+      await api.post('/contacto', data);
+      setSent(true);
+      reset();
+    } catch (error) {
+      setErrorEnvio(apiMessage(error, 'No pudimos enviar tu mensaje. Intenta de nuevo.'));
+    }
   };
 
   return (
@@ -69,7 +80,7 @@ export const ContactPage: React.FC = () => {
                 <CheckCircle2 className="w-12 h-12 text-[#0D786A] mx-auto mb-3" />
                 <h2 className="text-lg font-bold text-slate-900">Mensaje enviado</h2>
                 <p className="text-sm text-slate-500 mt-2">
-                  Recibimos tu solicitud. El equipo de GesCom te responderá a la brevedad.
+                  Recibimos tu mensaje. Te responderemos al correo que nos dejaste.
                 </p>
                 <button
                   type="button"
@@ -81,6 +92,7 @@ export const ContactPage: React.FC = () => {
               </div>
             ) : (
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                <Alert message={errorEnvio} />
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
                   <input
@@ -117,10 +129,11 @@ export const ContactPage: React.FC = () => {
                 </div>
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold cursor-pointer"
+                  disabled={isSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] disabled:opacity-60 text-white text-sm font-semibold cursor-pointer"
                 >
-                  <Send className="w-4 h-4" />
-                  Enviar mensaje
+                  {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                  {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}
                 </button>
               </form>
             )}

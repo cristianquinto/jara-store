@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Users, Briefcase, DollarSign, Mail, Phone } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -35,6 +37,8 @@ export const EmpleadosPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Empleado | null>(null);
   const [viewingItem, setViewingItem] = useState<Empleado | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
@@ -57,23 +61,31 @@ export const EmpleadosPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const list = await empleadosService.getAll();
-      setEmpleados(list);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const list = await empleadosService.getAll();
+        if (!vigente) return;
+        setEmpleados(list);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       tipo_documento: 'CC',
@@ -92,6 +104,7 @@ export const EmpleadosPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Empleado) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       tipo_documento: item.tipo_documento,
@@ -111,25 +124,23 @@ export const EmpleadosPage: React.FC = () => {
   };
 
   const onSubmit = async (data: EmpleadoFormValues) => {
-    try {
-      if (editingItem) {
-        await empleadosService.update(editingItem.id, data as any);
-      } else {
-        await empleadosService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? empleadosService.update(editingItem.id, data) : empleadosService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await empleadosService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => empleadosService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Empleado>[] = [
@@ -202,7 +213,9 @@ export const EmpleadosPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Directorio de Empleados"
         columns={columns}
         data={empleados}
@@ -225,6 +238,7 @@ export const EmpleadosPage: React.FC = () => {
         maxWidth="xl"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">Nombres</label>

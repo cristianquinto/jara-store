@@ -4,7 +4,6 @@ import {
   Bell,
   LogOut,
   ExternalLink,
-  User,
   Shield,
   Menu,
 } from 'lucide-react';

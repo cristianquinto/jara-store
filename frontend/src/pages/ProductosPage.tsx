@@ -2,8 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Package, Tag, AlertTriangle, Layers } from 'lucide-react';
+import { Package, Tag, AlertTriangle } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
+import { useAuth } from '../context/authContext';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -33,6 +36,11 @@ export const ProductosPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Producto | null>(null);
   const [viewingItem, setViewingItem] = useState<Producto | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
+  // Un Cliente solo consulta: el backend rechaza crear, editar o borrar si no eres Admin.
+  const { rolActivo } = useAuth();
+  const puedeEditar = rolActivo === 'Admin';
 
   const {
     register,
@@ -53,27 +61,35 @@ export const ProductosPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [pList, cList] = await Promise.all([
-        productosService.getAll(),
-        categoriasService.getAll(),
-      ]);
-      setProductos(pList);
-      setCategorias(cList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [pList, cList] = await Promise.all([
+          productosService.getAll(),
+          categoriasService.getAll(),
+        ]);
+        if (!vigente) return;
+        setProductos(pList);
+        setCategorias(cList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       nombreProducto: '',
@@ -89,6 +105,7 @@ export const ProductosPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Producto) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       nombreProducto: item.nombreProducto,
@@ -104,25 +121,23 @@ export const ProductosPage: React.FC = () => {
   };
 
   const onSubmit = async (data: ProductoFormValues) => {
-    try {
-      if (editingItem) {
-        await productosService.update(editingItem.id, data);
-      } else {
-        await productosService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? productosService.update(editingItem.id, data) : productosService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await productosService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => productosService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Producto>[] = [
@@ -198,16 +213,18 @@ export const ProductosPage: React.FC = () => {
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Listado de Artículos"
         columns={columns}
         data={productos}
         searchField={(p) => `${p.nombreProducto} ${p.referencia} ${p.descripcion || ''}`}
-        onAddNew={handleOpenCreate}
+        onAddNew={puedeEditar ? handleOpenCreate : undefined}
         addNewLabel="Nuevo Producto"
         onView={(p) => setViewingItem(p)}
-        onEdit={handleOpenEdit}
-        onDelete={(p) => setDeletingId(p.id)}
+        onEdit={puedeEditar ? handleOpenEdit : undefined}
+        onDelete={puedeEditar ? (p) => setDeletingId(p.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}
@@ -218,6 +235,7 @@ export const ProductosPage: React.FC = () => {
         subtitle="Ingresa las especificaciones comerciales del artículo"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">

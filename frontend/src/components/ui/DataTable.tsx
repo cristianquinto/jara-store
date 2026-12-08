@@ -160,7 +160,7 @@ export function DataTable<T extends { id: number | string }>({
                           : 'text-left'
                       }`}
                     >
-                      {col.render ? col.render(item) : (item as any)[col.key]}
+                      {col.render ? col.render(item) : ((item as Record<string, unknown>)[col.key] as React.ReactNode)}
                     </td>
                   ))}
 

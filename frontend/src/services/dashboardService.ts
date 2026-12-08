@@ -142,7 +142,7 @@ export const dashboardService = {
     const ventas = await ventasService.getAll();
     return ventas.slice(0, 6).map((v) => ({
       id: v.id,
-      folio: v.folio || folioVenta(v.id, v.fecha),
+      folio: v.folio || folioVenta(v.id),
       clienteNombre: fullName(v.clientes),
       fecha: v.fecha,
       total: toNumber(v.total),

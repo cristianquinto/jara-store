@@ -2,8 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Calculator, TrendingUp, TrendingDown, DollarSign, Plus } from 'lucide-react';
+import { TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
@@ -31,6 +33,8 @@ export const ContabilidadPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Contabilidad | null>(null);
   const [viewingItem, setViewingItem] = useState<Contabilidad | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
@@ -47,25 +51,32 @@ export const ContabilidadPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [cList, eList] = await Promise.all([
-        contabilidadService.getAll(),
-        empleadosService.getAll(),
-      ]);
-      setRegistros(cList);
-      setEmpleados(eList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [cList, eList] = await Promise.all([
+          contabilidadService.getAll(),
+          empleadosService.getAll(),
+        ]);
+        if (!vigente) return;
+        setRegistros(cList);
+        setEmpleados(eList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const totalIngresos = registros
     .filter((r) => r.tipo_movimiento === 'ingreso')
@@ -83,6 +94,7 @@ export const ContabilidadPage: React.FC = () => {
   });
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       fecha: new Date().toISOString().split('T')[0],
@@ -95,6 +107,7 @@ export const ContabilidadPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Contabilidad) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       fecha: item.fecha.split('T')[0],
@@ -107,25 +120,23 @@ export const ContabilidadPage: React.FC = () => {
   };
 
   const onSubmit = async (data: ContabilidadFormValues) => {
-    try {
-      if (editingItem) {
-        await contabilidadService.update(editingItem.id, data as any);
-      } else {
-        await contabilidadService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? contabilidadService.update(editingItem.id, data) : contabilidadService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await contabilidadService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => contabilidadService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Contabilidad>[] = [
@@ -238,7 +249,9 @@ export const ContabilidadPage: React.FC = () => {
         </div>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Movimientos Contables"
         columns={columns}
         data={filteredData}
@@ -251,7 +264,7 @@ export const ContabilidadPage: React.FC = () => {
         filterComponent={
           <select
             value={filterType}
-            onChange={(e) => setFilterType(e.target.value as any)}
+            onChange={(e) => setFilterType(e.target.value as 'todos' | 'ingreso' | 'egreso')}
             className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 focus:outline-none"
           >
             <option value="todos">Todos los Tipos</option>
@@ -269,6 +282,7 @@ export const ContabilidadPage: React.FC = () => {
         subtitle="Ingresa la fecha, tipo de flujo y monto financiero"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">

@@ -27,7 +27,7 @@ import {
   VentaReciente,
 } from '../types';
 import { Badge } from '../components/ui/Badge';
-import { money, toNumber, formatDate } from '../utils/format';
+import { money, formatDate } from '../utils/format';
 
 export const DashboardPage: React.FC = () => {
   const [kpis, setKpis] = useState<DashboardKPIs | null>(null);
@@ -36,30 +36,40 @@ export const DashboardPage: React.FC = () => {
   const [ventasRecientes, setVentasRecientes] = useState<VentaReciente[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [kpisData, chart, top, recent] = await Promise.all([
-        dashboardService.getKPIs(),
-        dashboardService.getMonthlyChartData(),
-        dashboardService.getTopProductos(),
-        dashboardService.getRecentSales(),
-      ]);
-
-      setKpis(kpisData);
-      setChartData(chart);
-      setTopProductos(top);
-      setVentasRecientes(recent);
-    } catch (e) {
-      console.error('Error cargando métricas de dashboard:', e);
-    } finally {
-      setLoading(false);
-    }
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => {
+    setLoading(true);
+    setRecarga((n) => n + 1);
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [kpisData, chart, top, recent] = await Promise.all([
+          dashboardService.getKPIs(),
+          dashboardService.getMonthlyChartData(),
+          dashboardService.getTopProductos(),
+          dashboardService.getRecentSales(),
+        ]);
+        if (!vigente) return;
+
+        setKpis(kpisData);
+        setChartData(chart);
+        setTopProductos(top);
+        setVentasRecientes(recent);
+      } catch (e) {
+        console.error('Error cargando métricas de dashboard:', e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   return (
     <div className="space-y-6 pb-12 font-sans">

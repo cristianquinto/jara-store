@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BookOpen, Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
+import { BookOpen, Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 import { loginSchema, LoginForm } from '../validations/loginSchema';
 import { useAuth } from '../context/authContext';
 import { rolFromUsuario } from '../utils/roles';
@@ -35,8 +35,10 @@ export const LoginPage: React.FC = () => {
         contrase_a: data.contrase_a,
       });
       navigate(rolFromUsuario(usuario) === 'Admin' ? '/dashboard' : '/productos');
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Error al iniciar sesión. Verifica tus credenciales.');
+    } catch (err) {
+      setErrorMsg(
+        (err instanceof Error && err.message) || 'Error al iniciar sesión. Verifica tus credenciales.'
+      );
     } finally {
       setSubmitting(false);
     }

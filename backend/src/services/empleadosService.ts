@@ -1,6 +1,6 @@
 import { randomBytes } from "crypto";
 import { prisma } from "../config/prisma";
-import { crearUsuarioService } from "./usuariosService";
+import { crearUsuarioService, eliminarUsuarioSiQuedaSuelto } from "./usuariosService";
 import { CrearEmpleadoDTO, ActualizarEmpleadoDTO } from "../validations/empleadosValidation";
 
 export const obtenerEmpleadosService = async () => {
@@ -129,8 +129,11 @@ export const actualizarEmpleadoService = async (id: number, data: ActualizarEmpl
   });
 };
 
-export const eliminarEmpleadoService = async (id: number) => {
-  return prisma.empleados.delete({
-    where: { id },
+// También borra la cuenta de usuario que se creó para este registro, si no la usa nadie más.
+export const eliminarEmpleadoService = async (id: number, idQuienBorra?: number) => {
+  return prisma.$transaction(async (tx) => {
+    const eliminado = await tx.empleados.delete({ where: { id } });
+    await eliminarUsuarioSiQuedaSuelto(tx, eliminado.email, idQuienBorra);
+    return eliminado;
   });
 };

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, Shield, Heart } from 'lucide-react';
+import { BookOpen, Shield } from 'lucide-react';
 
 export const PublicFooter: React.FC = () => {
   return (
