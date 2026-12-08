@@ -140,3 +140,28 @@ export async function enviarMensajeContacto(m: MensajeContacto): Promise<boolean
 
 // El formulario de contacto solo funciona si hay SMTP y un correo de destino.
 export const contactoDisponible = () => Boolean(SMTP.host && SMTP.from && EMAIL_AVISOS_TIENDA);
+
+/**
+ * Envía el enlace para crear o cambiar la contraseña. Devuelve false si no hay SMTP configurado.
+ */
+export async function enviarEnlaceAcceso(d: { email: string; nombre: string; enlace: string }): Promise<boolean> {
+  const t = obtenerTransporte();
+  if (!t) return false;
+  try {
+    await t.sendMail({
+      from: SMTP.from,
+      to: d.email,
+      subject: `${NOMBRE_TIENDA}: crea o cambia tu contraseña`,
+      html: `
+        <p>Hola, ${esc(d.nombre)}.</p>
+        <p>Recibimos una solicitud para crear o cambiar la contraseña de tu cuenta en ${esc(NOMBRE_TIENDA)}.</p>
+        <p><a href="${esc(d.enlace)}" style="display:inline-block;padding:10px 18px;background:#0a0a0a;color:#fff;border-radius:8px;text-decoration:none">Elegir mi contraseña</a></p>
+        <p>El enlace vence en 30 minutos y sirve una sola vez.</p>
+        <p style="color:#888">Si no fuiste tú, ignora este correo: tu contraseña no cambia.</p>`,
+    });
+    return true;
+  } catch (error) {
+    console.error(`[acceso] No se pudo enviar el enlace a ${d.email}:`, error);
+    return false;
+  }
+}

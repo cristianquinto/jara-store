@@ -48,3 +48,6 @@ export const SMTP = {
 
 // Correo donde la tienda recibe el aviso de cada pedido nuevo.
 export const EMAIL_AVISOS_TIENDA = env("TIENDA_EMAIL_AVISOS");
+
+// Dirección pública del sitio (frontend): se usa en los enlaces que se envían por correo.
+export const URL_SITIO = (env("FRONTEND_URL") ?? "http://localhost:5173").replace(/\/+$/, "");

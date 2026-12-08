@@ -76,6 +76,7 @@ async function advertirCuentasDemo() {
 export async function bootstrapDemoData() {
   const adminRol = await ensureRole("Admin", "Administrador total del sistema");
   const clienteRol = await ensureRole("Cliente", "Acceso de consulta para clientes");
+  await ensureRole("Empleado", "Personal de la tienda: ventas, inventario, catálogo, clientes y cobranza");
 
   // Empleado al que se asignan las ventas de la tienda en línea
   await asegurarEmpleadoTienda();

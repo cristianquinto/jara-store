@@ -36,9 +36,10 @@ export const InventarioPage: React.FC = () => {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
-  // Un Cliente solo consulta: el backend rechaza crear, editar o borrar si no eres Admin.
+  // Admin y Empleado crean y editan; eliminar es solo del Admin (el backend aplica lo mismo).
   const { rolActivo } = useAuth();
-  const puedeEditar = rolActivo === 'Admin';
+  const puedeEditar = rolActivo === 'Admin' || rolActivo === 'Empleado';
+  const puedeEliminar = rolActivo === 'Admin';
 
   const {
     register,
@@ -228,7 +229,7 @@ export const InventarioPage: React.FC = () => {
         addNewLabel="Nuevo Registro"
         onView={(i) => setViewingItem(i)}
         onEdit={puedeEditar ? handleOpenEdit : undefined}
-        onDelete={puedeEditar ? (i) => setDeletingId(i.id) : undefined}
+        onDelete={puedeEliminar ? (i) => setDeletingId(i.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}

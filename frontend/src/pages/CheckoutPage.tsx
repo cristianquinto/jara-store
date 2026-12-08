@@ -204,6 +204,17 @@ const Confirmacion: React.FC<{ pedido: PedidoTiendaRespuesta }> = ({ pedido }) =
 
       <p className="mt-6 text-sm text-slate-600">{mensajePago}</p>
 
+      <p className="mt-4 text-sm text-slate-600">
+        Para seguir el estado de tu pedido,{' '}
+        <Link
+          to={`/recuperar?email=${encodeURIComponent(pedido.cliente.email)}`}
+          className="font-semibold text-slate-900 underline underline-offset-4"
+        >
+          crea tu contraseña
+        </Link>{' '}
+        y entra a <span className="font-semibold">Mis pedidos</span>.
+      </p>
+
       <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
         {pedido.whatsappTienda && (
           <a

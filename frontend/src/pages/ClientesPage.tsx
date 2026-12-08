@@ -10,6 +10,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
 import { clientesService } from '../services/clientesService';
 import { Cliente } from '../types';
+import { useAuth } from '../context/authContext';
 
 const clienteSchema = z.object({
   tipo_documento: z.string().min(1, 'Tipo de documento requerido'),
@@ -27,6 +28,9 @@ const clienteSchema = z.object({
 type ClienteFormValues = z.infer<typeof clienteSchema>;
 
 export const ClientesPage: React.FC = () => {
+  // Eliminar es solo del Admin (el backend también lo exige); el Empleado consulta, crea y edita.
+  const { rolActivo } = useAuth();
+  const puedeEliminar = rolActivo === 'Admin';
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -210,7 +214,7 @@ export const ClientesPage: React.FC = () => {
         addNewLabel="Nuevo Cliente"
         onView={(c) => setViewingItem(c)}
         onEdit={handleOpenEdit}
-        onDelete={(c) => setDeletingId(c.id)}
+        onDelete={puedeEliminar ? (c) => setDeletingId(c.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}

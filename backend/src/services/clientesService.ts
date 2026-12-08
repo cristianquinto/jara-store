@@ -22,7 +22,7 @@ export const obtenerClientesService = async () => {
         },
       },
     },
-    orderBy: { id: "asc" },
+    orderBy: { id: "desc" }, // lo más reciente primero: lo recién creado se ve sin cambiar de página
   });
 };
 
@@ -60,16 +60,14 @@ export const obtenerClientePorDocumentoService = async (numero_documento: string
   });
 };
 
-async function ensureUsuarioVinculado(email: string, nombre: string, rolPreferido: "Cliente" | "Admin") {
+async function ensureUsuarioVinculado(email: string, nombre: string) {
   const existing = await prisma.usuarios.findUnique({ where: { email } });
   if (existing) return existing;
 
-  const roles = await prisma.roles.findMany();
-  const rol =
-    roles.find((r) => r.nombre.toLowerCase() === rolPreferido.toLowerCase()) ||
-    roles[0];
+  // Siempre rol Cliente: nunca se cae a otro rol (antes, sin rol Cliente, tomaba el primero, que era Admin).
+  const rol = await prisma.roles.findFirst({ where: { nombre: { equals: "Cliente", mode: "insensitive" } } });
   if (!rol) {
-    throw new Error("No existen roles en el sistema. Reinicia el backend para crear los roles demo.");
+    throw new Error("No existe el rol Cliente. Reinicia el backend para crear los roles iniciales.");
   }
 
   return crearUsuarioService({
@@ -84,7 +82,7 @@ async function ensureUsuarioVinculado(email: string, nombre: string, rolPreferid
 
 export const crearClienteService = async (data: CrearClienteDTO) => {
   const email = data.email.trim().toLowerCase();
-  await ensureUsuarioVinculado(email, `${data.nombres} ${data.apellidos}`.trim(), "Cliente");
+  await ensureUsuarioVinculado(email, `${data.nombres} ${data.apellidos}`.trim());
 
   return prisma.clientes.create({
     data: {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { NextFunction, Request, Response } from "express";
-import { lecturaLibreEscrituraAdmin, soloAdmin } from "../src/middlewares/rolesMiddleware";
+import { personalEliminaAdmin, soloAdmin, soloPersonal } from "../src/middlewares/rolesMiddleware";
 
 // Ejecuta un middleware y devuelve el código HTTP con el que respondió (200 si dejó pasar).
 function ejecutar(
@@ -36,10 +36,32 @@ test("soloAdmin bloquea a Cliente, a otros roles y a quien no tiene sesión", ()
   assert.equal(ejecutar(soloAdmin, "GET"), 403);
 });
 
-test("en el catálogo un Cliente puede consultar pero no modificar", () => {
-  assert.equal(ejecutar(lecturaLibreEscrituraAdmin, "GET", "Cliente"), 200);
-  for (const metodo of ["POST", "PUT", "PATCH", "DELETE"]) {
-    assert.equal(ejecutar(lecturaLibreEscrituraAdmin, metodo, "Cliente"), 403, metodo);
-    assert.equal(ejecutar(lecturaLibreEscrituraAdmin, metodo, "Admin"), 200, metodo);
+test("soloAdmin bloquea al Empleado", () => {
+  assert.equal(ejecutar(soloAdmin, "GET", "Empleado"), 403);
+});
+
+test("soloPersonal deja pasar a Admin y Empleado, y bloquea a Cliente", () => {
+  assert.equal(ejecutar(soloPersonal, "GET", "Admin"), 200);
+  assert.equal(ejecutar(soloPersonal, "GET", "empleado"), 200);
+  assert.equal(ejecutar(soloPersonal, "GET", "Cliente"), 403);
+  assert.equal(ejecutar(soloPersonal, "GET"), 403);
+});
+
+test("módulos operativos: el Cliente no entra ni a consultar", () => {
+  for (const metodo of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
+    assert.equal(ejecutar(personalEliminaAdmin, metodo, "Cliente"), 403, metodo);
+  }
+});
+
+test("módulos operativos: el Empleado consulta, crea y edita pero no elimina", () => {
+  for (const metodo of ["GET", "POST", "PUT", "PATCH"]) {
+    assert.equal(ejecutar(personalEliminaAdmin, metodo, "Empleado"), 200, metodo);
+  }
+  assert.equal(ejecutar(personalEliminaAdmin, "DELETE", "Empleado"), 403);
+});
+
+test("módulos operativos: el Admin puede todo", () => {
+  for (const metodo of ["GET", "POST", "PUT", "PATCH", "DELETE"]) {
+    assert.equal(ejecutar(personalEliminaAdmin, metodo, "Admin"), 200, metodo);
   }
 });

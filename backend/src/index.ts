@@ -18,9 +18,11 @@ import ventaProductoRoutes from "./routes/ventaProductoRoutes";
 import cobranzaRoutes from "./routes/cobranzasRoutes";
 import contabilidadRoutes from "./routes/contabilidadRoutes";
 import tiendaRoutes from "./routes/tiendaRoutes";
+import miCuentaRoutes from "./routes/miCuentaRoutes";
+import accesoRoutes from "./routes/accesoRoutes";
 import { loginUsuario } from "./controllers/usuariosController";
 import { authMiddleware } from "./middlewares/authMiddleware";
-import { soloAdmin, lecturaLibreEscrituraAdmin } from "./middlewares/rolesMiddleware";
+import { soloAdmin, personalEliminaAdmin } from "./middlewares/rolesMiddleware";
 import { limiteContacto, limiteLogin } from "./middlewares/rateLimitMiddleware";
 import { enviarContacto } from "./controllers/contactoController";
 import { bootstrapDemoData } from "./bootstrap";
@@ -50,26 +52,29 @@ app.post("/contacto", limiteContacto, enviarContacto);
 
 // Registro de endpoints de la API
 
-// Autorización por rol (además del authMiddleware de cada router):
-// - catálogo (productos, categorías, inventario): cualquier sesión puede consultar, solo Admin modifica.
-// - el resto de módulos internos: solo Admin.
+// Autorización por rol (además del authMiddleware de cada router). El rol se lee de la base en cada petición.
+// - Operación diaria (catálogo, inventario, ventas, clientes, cobranza): Admin y Empleado; eliminar, solo Admin.
+// - Administración (usuarios, roles, permisos, empleados, contabilidad): solo Admin.
+// - /mi-cuenta: cualquier sesión, pero cada quien ve y edita únicamente lo suyo.
 // - /usuarios protege sus rutas dentro del router porque /usuarios/login es pública.
 const admin = [authMiddleware, soloAdmin];
-const catalogo = [authMiddleware, lecturaLibreEscrituraAdmin];
+const personal = [authMiddleware, personalEliminaAdmin];
 
 app.use("/usuarios", usuarioRoutes);
-app.use("/categorias", catalogo, categoriaRoutes);
-app.use("/productos", catalogo, productoRoutes);
-app.use("/inventarios", catalogo, inventarioRoutes);
+app.use("/categorias", personal, categoriaRoutes);
+app.use("/productos", personal, productoRoutes);
+app.use("/inventarios", personal, inventarioRoutes);
+app.use("/clientes", personal, clienteRoutes);
+app.use("/ventas", personal, ventaRoutes);
+app.use("/venta-productos", personal, ventaProductoRoutes);
+app.use("/cobranzas", personal, cobranzaRoutes);
 app.use("/roles", admin, rolRoutes);
 app.use("/permisos", admin, permisoRoutes);
 app.use("/rol-permisos", admin, rolPermisoRoutes);
-app.use("/clientes", admin, clienteRoutes);
 app.use("/empleados", admin, empleadoRoutes);
-app.use("/ventas", admin, ventaRoutes);
-app.use("/venta-productos", admin, ventaProductoRoutes);
-app.use("/cobranzas", admin, cobranzaRoutes);
 app.use("/contabilidad", admin, contabilidadRoutes);
+app.use("/mi-cuenta", authMiddleware, miCuentaRoutes);
+app.use("/acceso", accesoRoutes);
 app.use("/tienda", tiendaRoutes);
 
 // Verificación de salud

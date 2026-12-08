@@ -11,6 +11,7 @@ import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
 import { categoriasService } from '../services/categoriasService';
 import { Categoria } from '../types';
+import { useAuth } from '../context/authContext';
 
 const categoriaSchema = z.object({
   nombre: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
@@ -21,6 +22,9 @@ const categoriaSchema = z.object({
 type CategoriaFormValues = z.infer<typeof categoriaSchema>;
 
 export const CategoriasPage: React.FC = () => {
+  // Eliminar es solo del Admin (el backend también lo exige); el Empleado consulta, crea y edita.
+  const { rolActivo } = useAuth();
+  const puedeEliminar = rolActivo === 'Admin';
   const [categorias, setCategorias] = useState<Categoria[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -160,7 +164,7 @@ export const CategoriasPage: React.FC = () => {
         addNewLabel="Nueva Categoría"
         onView={(c) => setViewingItem(c)}
         onEdit={handleOpenEdit}
-        onDelete={(c) => setDeletingId(c.id)}
+        onDelete={puedeEliminar ? (c) => setDeletingId(c.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}

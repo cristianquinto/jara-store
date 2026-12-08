@@ -12,6 +12,7 @@ import { Badge } from '../components/ui/Badge';
 import { cobranzasService } from '../services/cobranzasService';
 import { clientesService } from '../services/clientesService';
 import { Cobranza, Cliente } from '../types';
+import { useAuth } from '../context/authContext';
 
 const cobranzaSchema = z.object({
   clienteId: z.coerce.number().min(1, 'Selecciona un cliente'),
@@ -34,6 +35,9 @@ function fechasPorDefecto() {
 }
 
 export const CobranzaPage: React.FC = () => {
+  // Eliminar es solo del Admin (el backend también lo exige); el Empleado consulta, crea y edita.
+  const { rolActivo } = useAuth();
+  const puedeEliminar = rolActivo === 'Admin';
   const [cobranzas, setCobranzas] = useState<Cobranza[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
@@ -236,7 +240,7 @@ export const CobranzaPage: React.FC = () => {
         addNewLabel="Nueva Cuenta"
         onView={(c) => setViewingItem(c)}
         onEdit={handleOpenEdit}
-        onDelete={(c) => setDeletingId(c.id)}
+        onDelete={puedeEliminar ? (c) => setDeletingId(c.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}

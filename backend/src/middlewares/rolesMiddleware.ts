@@ -15,12 +15,19 @@ export const roleMiddleware = (rolesPermitidos: string[]) => {
   };
 };
 
-export const soloAdmin = roleMiddleware(["Admin"]);
+// Nombres de los roles tal como están en la tabla `roles`.
+export const ROLES = { ADMIN: "Admin", EMPLEADO: "Empleado", CLIENTE: "Cliente" } as const;
 
-// Cualquier usuario con sesión puede consultar (GET); crear, editar o borrar es solo para Admin.
-export const lecturaLibreEscrituraAdmin = (req: Request, res: Response, next: NextFunction) => {
-  if (req.method === "GET" || req.method === "HEAD") return next();
-  return soloAdmin(req, res, next);
+export const soloAdmin = roleMiddleware([ROLES.ADMIN]);
+
+// Personal de la tienda: Admin y Empleado.
+export const soloPersonal = roleMiddleware([ROLES.ADMIN, ROLES.EMPLEADO]);
+
+// Módulos operativos (catálogo, inventario, ventas, clientes, cobranza): el personal consulta,
+// crea y edita; eliminar es solo del Admin. Un Cliente no entra (tiene su propia ruta /mi-cuenta).
+export const personalEliminaAdmin = (req: Request, res: Response, next: NextFunction) => {
+  if (req.method === "DELETE") return soloAdmin(req, res, next);
+  return soloPersonal(req, res, next);
 };
 
 export const verificarHorario = (

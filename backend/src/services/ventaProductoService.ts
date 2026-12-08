@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma";
+import { DATOS_PUBLICOS_EMPLEADO } from "./empleadosService";
 import { CrearVentaProductoDTO, ActualizarVentaProductoDTO } from "../validations/ventaProductoValidation";
 
 export const obtenerVentaProductosService = async () => {
@@ -7,7 +8,7 @@ export const obtenerVentaProductosService = async () => {
       ventas: {
         include: {
           clientes: true,
-          empleados: true,
+          empleados: { select: DATOS_PUBLICOS_EMPLEADO },
         },
       },
       productos: {

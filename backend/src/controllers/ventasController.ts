@@ -1,3 +1,4 @@
+import { obtenerVendedoresService } from "../services/empleadosService";
 import { Request, Response } from "express";
 import {
   obtenerVentasService,
@@ -106,5 +107,14 @@ export const eliminarVenta = async (req: Request, res: Response) => {
       return res.status(404).json({ mensaje: "Venta no encontrada" });
     }
     res.status(500).json({ mensaje: "Error al eliminar la venta" });
+  }
+};
+
+export const getVendedores = async (_req: Request, res: Response) => {
+  try {
+    res.json(await obtenerVendedoresService());
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error al obtener los vendedores" });
   }
 };

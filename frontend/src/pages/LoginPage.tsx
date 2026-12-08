@@ -6,7 +6,7 @@ import { Lock, Mail, ArrowRight, AlertCircle } from 'lucide-react';
 import { Logo } from '../components/marca/Logo';
 import { loginSchema, LoginForm } from '../validations/loginSchema';
 import { useAuth } from '../context/authContext';
-import { rolFromUsuario } from '../utils/roles';
+import { rolFromUsuario, rutaInicio } from '../utils/roles';
 
 const MODO_DESARROLLO = import.meta.env.DEV;
 
@@ -37,7 +37,7 @@ export const LoginPage: React.FC = () => {
         email: data.email,
         contrase_a: data.contrase_a,
       });
-      navigate(rolFromUsuario(usuario) === 'Admin' ? '/dashboard' : '/productos');
+      navigate(rutaInicio(rolFromUsuario(usuario)));
     } catch (err) {
       setErrorMsg(
         (err instanceof Error && err.message) || 'Error al iniciar sesión. Verifica tus credenciales.'
@@ -66,7 +66,7 @@ export const LoginPage: React.FC = () => {
         </Link>
         <h2 className="text-2xl font-bold text-slate-900">Iniciar Sesión</h2>
         <p className="mt-1 text-xs text-slate-500">
-          Acceso para el equipo de The Strip Store
+          Entra para seguir tus pedidos o gestionar la tienda
         </p>
       </div>
 
@@ -148,6 +148,13 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
           </form>
+
+          <p className="mt-5 text-center text-xs text-slate-500">
+            ¿Compraste como invitado o olvidaste tu contraseña?{' '}
+            <Link to="/recuperar" className="font-semibold text-slate-800 underline underline-offset-4">
+              Créala o recupérala aquí
+            </Link>
+          </p>
 
           {/* Credenciales de prueba: solo en desarrollo (npm run dev), nunca en el sitio publicado */}
           {MODO_DESARROLLO && (

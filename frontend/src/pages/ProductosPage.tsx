@@ -38,9 +38,10 @@ export const ProductosPage: React.FC = () => {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [errorAccion, setErrorAccion] = useState<string | null>(null);
-  // Un Cliente solo consulta: el backend rechaza crear, editar o borrar si no eres Admin.
+  // Admin y Empleado crean y editan; eliminar es solo del Admin (el backend aplica lo mismo).
   const { rolActivo } = useAuth();
-  const puedeEditar = rolActivo === 'Admin';
+  const puedeEditar = rolActivo === 'Admin' || rolActivo === 'Empleado';
+  const puedeEliminar = rolActivo === 'Admin';
 
   const {
     register,
@@ -224,7 +225,7 @@ export const ProductosPage: React.FC = () => {
         addNewLabel="Nuevo Producto"
         onView={(p) => setViewingItem(p)}
         onEdit={puedeEditar ? handleOpenEdit : undefined}
-        onDelete={puedeEditar ? (p) => setDeletingId(p.id) : undefined}
+        onDelete={puedeEliminar ? (p) => setDeletingId(p.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}

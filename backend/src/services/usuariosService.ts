@@ -21,6 +21,7 @@ export const obtenerUsuariosService = async () => {
     include: {
       roles: true,
     },
+    orderBy: { id: "desc" }, // lo más reciente primero: lo recién creado se ve sin cambiar de página
   });
 };
 

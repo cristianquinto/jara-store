@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Bell,
   LogOut,
   ExternalLink,
   Shield,
@@ -27,7 +26,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuToggle }) => {
       <div className="flex items-center gap-3">
         {onMobileMenuToggle && (
           <button
+            type="button"
             onClick={onMobileMenuToggle}
+            aria-label="Abrir menú"
             className="lg:hidden p-2 text-slate-500 hover:bg-slate-100 rounded-lg cursor-pointer"
           >
             <Menu className="w-5 h-5" />
@@ -51,20 +52,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuToggle }) => {
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
 
-        {/* Notificaciones */}
-        <button
-          title="Notificaciones"
-          className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
-        >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full" />
-        </button>
-
         {/* Separador */}
         <div className="h-5 w-px bg-slate-200" />
 
         {/* Perfil & Rol Activo */}
-        <div className="flex items-center gap-3">
+        <Link to="/mi-cuenta/perfil" title="Mi perfil" className="flex items-center gap-3 rounded-xl px-1.5 py-1 hover:bg-slate-50 transition-colors">
           <div className="w-8 h-8 rounded-full bg-neutral-100 text-marca border border-neutral-300 flex items-center justify-center font-bold text-xs">
             {usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : 'U'}
           </div>
@@ -77,12 +69,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuToggle }) => {
               {rolActivo}
             </span>
           </div>
-        </div>
+        </Link>
 
         {/* Botón Salir */}
         <button
+          type="button"
           onClick={handleLogout}
-          title="Cerrar Sesión"
+          title="Cerrar sesión"
+          aria-label="Cerrar sesión"
           className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />

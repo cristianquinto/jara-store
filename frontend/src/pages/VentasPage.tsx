@@ -10,11 +10,11 @@ import { Badge } from '../components/ui/Badge';
 import { Alert } from '../components/ui/Alert';
 import { runMutation } from '../utils/http';
 import { primerErrorDeFormulario } from '../utils/formErrors';
-import { ventasService } from '../services/ventasService';
+import { ventasService, type Vendedor } from '../services/ventasService';
 import { clientesService } from '../services/clientesService';
-import { empleadosService } from '../services/empleadosService';
 import { productosService } from '../services/productosService';
-import { Venta, Cliente, Empleado, Producto } from '../types';
+import { Venta, Cliente, Producto } from '../types';
+import { useAuth } from '../context/authContext';
 
 const ventaSchema = z.object({
   clientesId: z.coerce.number().min(1, 'Selecciona un cliente'),
@@ -36,9 +36,12 @@ const ventaSchema = z.object({
 type VentaFormValues = z.infer<typeof ventaSchema>;
 
 export const VentasPage: React.FC = () => {
+  // Eliminar es solo del Admin (el backend también lo exige); el Empleado consulta, crea y edita.
+  const { rolActivo } = useAuth();
+  const puedeEliminar = rolActivo === 'Admin';
   const [ventas, setVentas] = useState<Venta[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
-  const [empleados, setEmpleados] = useState<Empleado[]>([]);
+  const [empleados, setEmpleados] = useState<Vendedor[]>([]);
   const [productos, setProductos] = useState<Producto[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -90,7 +93,7 @@ export const VentasPage: React.FC = () => {
         const [vList, cList, eList, pList] = await Promise.all([
           ventasService.getAll(),
           clientesService.getAll(),
-          empleadosService.getAll(),
+          ventasService.vendedores(),
           productosService.getAll(),
         ]);
         if (!vigente) return;
@@ -287,7 +290,7 @@ export const VentasPage: React.FC = () => {
         addNewLabel="Nueva Venta"
         onView={(v) => setViewingItem(v)}
         onEdit={handleOpenEdit}
-        onDelete={(v) => setDeletingId(v.id)}
+        onDelete={puedeEliminar ? (v) => setDeletingId(v.id) : undefined}
       />
 
       {/* Modal Crear / Editar Venta */}

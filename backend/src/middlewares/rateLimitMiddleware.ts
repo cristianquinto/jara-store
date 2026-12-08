@@ -31,3 +31,22 @@ export const limiteContacto = rateLimit({
   legacyHeaders: false,
   message: { mensaje: "Enviaste varios mensajes seguidos. Espera unos minutos antes de escribir de nuevo." },
 });
+
+// Crear o recuperar la contraseña. Cada acción tiene su propio contador por IP.
+// Pedir enlaces: evita usar el formulario para inundar correos ajenos.
+export const limiteSolicitarAcceso = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { mensaje: "Pediste varios enlaces seguidos. Espera 15 minutos e inténtalo de nuevo." },
+});
+
+// Usar el enlace: frena intentos de adivinar tokens sin molestar a quien se equivoca al repetir la contraseña.
+export const limiteRestablecer = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  message: { mensaje: "Demasiados intentos. Espera 15 minutos e inténtalo de nuevo." },
+});

@@ -1,16 +1,18 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { ShieldAlert } from 'lucide-react';
 import { useAuth } from '../context/authContext';
+import { rutaInicio, type Rol } from '../utils/roles';
 
 interface ProtectedRouteProps {
   children: React.ReactElement;
-  rolesPermitidos?: string[];
+  /** Roles que pueden ver la ruta. Sin lista: cualquier sesión. */
+  rolesPermitidos?: Rol[];
 }
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
-  children,
-  rolesPermitidos,
-}) => {
+// Protección de interfaz: oculta lo que el rol no puede usar. La protección real está en el backend,
+// que rechaza con 403 cualquier petición fuera del rol aunque se llegue a la pantalla.
+export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, rolesPermitidos }) => {
   const { isAuthenticated, cargando, rolActivo, esAdmin } = useAuth();
 
   if (cargando) {
@@ -28,23 +30,24 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/login" replace />;
   }
 
-  if (rolesPermitidos && rolesPermitidos.length > 0) {
-    const hasRole = rolesPermitidos.some(
-      (r) => r.toLowerCase() === rolActivo.toLowerCase()
+  if (rolesPermitidos && !rolesPermitidos.includes(rolActivo)) {
+    return (
+      <div className="p-8 bg-white rounded-2xl border border-slate-100 shadow-xs text-center max-w-md mx-auto my-12">
+        <ShieldAlert className="w-10 h-10 text-slate-400 mx-auto mb-3" aria-hidden="true" />
+        <h2 className="text-lg font-bold text-slate-800 mb-2">Acceso restringido</h2>
+        <p className="text-sm text-slate-500 mb-5">
+          {esAdmin
+            ? `Estás viendo el panel como ${rolActivo}. Vuelve a la vista Admin con el selector inferior del menú.`
+            : 'Tu cuenta no tiene acceso a esta sección.'}
+        </p>
+        <Link
+          to={rutaInicio(rolActivo)}
+          className="inline-flex px-4 py-2 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors"
+        >
+          Ir a mi inicio
+        </Link>
+      </div>
     );
-    if (!hasRole && rolActivo !== 'Admin') {
-      return (
-        <div className="p-8 bg-white rounded-2xl border border-slate-100 shadow-xs text-center max-w-md mx-auto my-12">
-          <h2 className="text-lg font-bold text-slate-800 mb-2">Acceso Restringido</h2>
-          <p className="text-sm text-slate-500 mb-4">
-            Este módulo requiere permisos de <strong>{rolesPermitidos.join(', ')}</strong>.
-            {esAdmin
-              ? 'Estás viendo el panel como Cliente. Vuelve a la vista Admin con el selector inferior del menú.'
-              : 'Tu cuenta no tiene acceso a este módulo. Si lo necesitas, pídeselo a un administrador.'}
-          </p>
-        </div>
-      );
-    }
   }
 
   return children;

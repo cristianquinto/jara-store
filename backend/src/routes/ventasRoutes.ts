@@ -10,11 +10,14 @@ import {
   crearVenta,
   actualizarVenta,
   eliminarVenta,
+  getVendedores,
 } from "../controllers/ventasController";
 
 const router = Router();
 
 router.get("/", authMiddleware, getVentas);
+// Antes de "/:id". Empleados activos sin datos sensibles, para elegir el vendedor de una venta.
+router.get("/vendedores", authMiddleware, getVendedores);
 router.get("/:id", authMiddleware, getVenta);
 router.post(
   "/",

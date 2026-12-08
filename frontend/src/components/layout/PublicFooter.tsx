@@ -121,7 +121,7 @@ export const PublicFooter: React.FC = () => {
             © {new Date().getFullYear()} {nombre}. Todos los derechos reservados.
           </p>
           <Link to="/login" className="hover:text-neutral-300 transition-colors">
-            Acceso empleados
+            Iniciar sesión
           </Link>
         </div>
       </div>

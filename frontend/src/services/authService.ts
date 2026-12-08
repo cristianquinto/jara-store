@@ -71,6 +71,10 @@ export const authService = {
     }
   },
 
+  guardarUsuario(usuario: Usuario): void {
+    localStorage.setItem('usuario', JSON.stringify(usuario));
+  },
+
   getToken(): string | null {
     return localStorage.getItem('token');
   },

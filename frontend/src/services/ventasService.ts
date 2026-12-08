@@ -1,5 +1,8 @@
 import api from './api';
-import { Venta } from '../types';
+import { Empleado, Venta } from '../types';
+
+// Vendedor para el formulario de ventas: solo datos públicos del empleado (sin salario ni contacto).
+export type Vendedor = Pick<Empleado, 'id' | 'nombres' | 'apellidos' | 'cargo'>;
 import { folioVenta, toNumber } from '../utils/format';
 
 const normalizeVenta = (item: Venta): Venta => ({
@@ -22,6 +25,11 @@ export const ventasService = {
   async getAll(): Promise<Venta[]> {
     const res = await api.get<Venta[]>('/ventas');
     return Array.isArray(res.data) ? res.data.map(normalizeVenta) : [];
+  },
+
+  async vendedores(): Promise<Vendedor[]> {
+    const res = await api.get<Vendedor[]>('/ventas/vendedores');
+    return res.data;
   },
 
   async getById(id: number): Promise<Venta> {

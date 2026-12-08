@@ -1,11 +1,12 @@
 import { prisma } from "../config/prisma";
+import { DATOS_PUBLICOS_EMPLEADO } from "./empleadosService";
 import { CrearVentaDTO, ActualizarVentaDTO } from "../validations/ventasValidation";
 
 export const obtenerVentasService = async () => {
   return prisma.ventas.findMany({
     include: {
       clientes: true,
-      empleados: true,
+      empleados: { select: DATOS_PUBLICOS_EMPLEADO },
       venta_producto: {
         include: {
           productos: true,
@@ -22,7 +23,7 @@ export const obtenerVentaPorIdService = async (id: number) => {
     where: { id },
     include: {
       clientes: true,
-      empleados: true,
+      empleados: { select: DATOS_PUBLICOS_EMPLEADO },
       venta_producto: {
         include: {
           productos: true,
@@ -116,7 +117,7 @@ export const crearVentaService = async (data: CrearVentaDTO) => {
       where: { id: venta.id },
       include: {
         clientes: true,
-        empleados: true,
+        empleados: { select: DATOS_PUBLICOS_EMPLEADO },
         venta_producto: {
           include: {
             productos: true,
@@ -213,7 +214,7 @@ export const actualizarVentaService = async (id: number, data: ActualizarVentaDT
       },
       include: {
         clientes: true,
-        empleados: true,
+        empleados: { select: DATOS_PUBLICOS_EMPLEADO },
         venta_producto: {
           include: {
             productos: true,
