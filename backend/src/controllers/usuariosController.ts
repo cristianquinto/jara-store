@@ -7,8 +7,9 @@ import {
   crearUsuarioService,
   actualizarUsuarioService,
   eliminarUsuarioService,
-  buscarUsuarioPorEmailService,
+  buscarUsuarioParaLoginService,
 } from "../services/usuariosService";
+import { JWT_SECRET, JWT_EXPIRES_IN } from "../config/jwt";
 import { usuarioSchema, actualizarUsuarioSchema } from "../validations/usuariosValidation";
 
 
@@ -73,6 +74,13 @@ export const actualizarUsuario = async (req: Request, res: Response) => {
       return res.status(400).json({ mensaje: "Datos inválidos", errores: resultado.error.issues });
     }
 
+    if (id === req.usuarios?.id) {
+      const { estado, rolId } = resultado.data;
+      if ((estado && estado !== "activo") || (rolId !== undefined && rolId !== req.usuarios.rolId)) {
+        return res.status(400).json({ mensaje: "No puedes desactivar tu propia cuenta ni cambiarte el rol" });
+      }
+    }
+
     const usuario = await actualizarUsuarioService(id, resultado.data);
     res.status(200).json(usuario);
   } catch (error: any) {
@@ -94,6 +102,9 @@ export const eliminarUsuario = async (req: Request, res: Response) => {
     if (isNaN(id)) {
       return res.status(400).json({ mensaje: "El ID debe ser un número" });
     }
+    if (id === req.usuarios?.id) {
+      return res.status(400).json({ mensaje: "No puedes eliminar tu propia cuenta" });
+    }
     const usuario = await eliminarUsuarioService(id);
     res.status(200).json({
       mensaje: "Usuario eliminado correctamente",
@@ -108,47 +119,39 @@ export const eliminarUsuario = async (req: Request, res: Response) => {
   }
 };
 
-// Controlador para login (POST /usuarios/login o POST /login)
+// Hash de relleno: si el correo no existe igual se ejecuta bcrypt, para que el
+// tiempo de respuesta no revele qué correos están registrados.
+const HASH_DE_RELLENO = bcrypt.hashSync("contraseña-que-no-existe", 10);
+
+// Controlador para login (POST /login o POST /usuarios/login)
 export const loginUsuario = async (req: Request, res: Response) => {
   try {
-    const { email, correo, contrase_a, password } = req.body;
-    const userEmail = email || correo;
-    const userPass = contrase_a || password;
+    const { email, correo, contrase_a, password } = req.body ?? {};
+    const userEmail = typeof (email ?? correo) === "string" ? String(email ?? correo).trim().toLowerCase() : "";
+    const userPass = typeof (contrase_a ?? password) === "string" ? String(contrase_a ?? password) : "";
 
     if (!userEmail || !userPass) {
       return res.status(400).json({ mensaje: "Email y contraseña son requeridos" });
     }
 
-    const usuario = await buscarUsuarioPorEmailService(userEmail);
-    if (!usuario) {
+    const usuario = await buscarUsuarioParaLoginService(userEmail);
+    const coincide = await bcrypt.compare(userPass, usuario?.contrase_a ?? HASH_DE_RELLENO);
+
+    if (!usuario || !coincide) {
       return res.status(401).json({ mensaje: "Credenciales inválidas" });
     }
 
-    let isMatch = false;
-    try {
-      isMatch = await bcrypt.compare(userPass, usuario.contrase_a);
-    } catch {
-      isMatch = false;
+    if (usuario.estado?.toLowerCase() !== "activo") {
+      return res.status(403).json({ mensaje: "Tu cuenta está inactiva. Contacta al administrador." });
     }
 
-    if (!isMatch && userPass !== usuario.contrase_a) {
-      return res.status(401).json({ mensaje: "Credenciales inválidas" });
-    }
-
-    const secret = process.env.JWT_SECRET || "una_clave_larga_y_secreta_que_solo_tu_conozcas";
+    const rolNombre = usuario.roles?.nombre ?? "Sin rol";
     const token = jwt.sign(
-      {
-        id: usuario.id,
-        email: usuario.email,
-        nombre: usuario.nombre,
-        rolId: usuario.rolId,
-        rol: usuario.roles?.nombre || "Admin",
-      },
-      secret,
-      { expiresIn: "7d" }
+      { id: usuario.id, email: usuario.email, nombre: usuario.nombre, rolId: usuario.rolId, rol: rolNombre },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN }
     );
 
-    const rolNombre = usuario.roles?.nombre || "Admin";
     res.status(200).json({
       token,
       usuario: {
@@ -158,11 +161,7 @@ export const loginUsuario = async (req: Request, res: Response) => {
         rolId: usuario.rolId,
         estado: usuario.estado,
         rol: rolNombre,
-        roles: usuario.roles || {
-          id: usuario.rolId,
-          nombre: rolNombre,
-          estado: "activo",
-        },
+        roles: usuario.roles,
       },
     });
   } catch (error) {

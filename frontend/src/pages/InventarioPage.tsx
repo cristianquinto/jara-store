@@ -37,7 +37,7 @@ export const InventarioPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<InventarioFormValues>({
+  } = useForm<z.input<typeof inventarioSchema>, unknown, InventarioFormValues>({
     resolver: zodResolver(inventarioSchema),
     defaultValues: {
       productoId: 1,

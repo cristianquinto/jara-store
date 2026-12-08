@@ -41,7 +41,7 @@ export const EmpleadosPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<EmpleadoFormValues>({
+  } = useForm<z.input<typeof empleadoSchema>, unknown, EmpleadoFormValues>({
     resolver: zodResolver(empleadoSchema),
     defaultValues: {
       tipo_documento: 'CC',

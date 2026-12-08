@@ -127,33 +127,110 @@ export const crearVentaService = async (data: CrearVentaDTO) => {
   });
 };
 
+export class VentaError extends Error {
+  constructor(public status: number, mensaje: string) {
+    super(mensaje);
+  }
+}
+
+const esAnulada = (estado?: string | null) => estado?.trim().toLowerCase() === "anulada";
+const referenciaAnulacion = (ventaId: number) => `ANU-VTA-${ventaId}`;
+
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+// Al anular: el stock vuelve al inventario y se registra un egreso que revierte el ingreso de la venta.
+async function anularVenta(tx: Tx, venta: { id: number; empleadoId: number; venta_producto: { productoId: number; cantidad: number }[] }) {
+  for (const linea of venta.venta_producto) {
+    await tx.productos.update({
+      where: { id: linea.productoId },
+      data: { stock: { increment: linea.cantidad } },
+    });
+  }
+
+  const ingresos = await tx.contabilidad.aggregate({
+    where: { ventaId: venta.id, tipo_movimiento: "ingreso" },
+    _sum: { monto: true },
+  });
+  const monto = ingresos._sum.monto;
+  if (monto && Number(monto) > 0) {
+    await tx.contabilidad.create({
+      data: {
+        fecha: new Date(),
+        tipo_movimiento: "egreso",
+        monto,
+        referenciaId: referenciaAnulacion(venta.id),
+        ventaId: venta.id,
+        empleadoId: venta.empleadoId,
+      },
+    });
+  }
+}
+
+// Al reactivar una venta anulada: se vuelve a descontar el stock (si alcanza) y se quita la reversión.
+async function reactivarVenta(tx: Tx, venta: { id: number; venta_producto: { productoId: number; cantidad: number; productos: { nombreProducto: string } }[] }) {
+  for (const linea of venta.venta_producto) {
+    const { count } = await tx.productos.updateMany({
+      where: { id: linea.productoId, stock: { gte: linea.cantidad } },
+      data: { stock: { decrement: linea.cantidad } },
+    });
+    if (count === 0) {
+      throw new VentaError(
+        409,
+        `No hay stock suficiente de "${linea.productos.nombreProducto}" para reactivar la venta (se necesitan ${linea.cantidad}).`
+      );
+    }
+  }
+
+  await tx.contabilidad.deleteMany({
+    where: { ventaId: venta.id, referenciaId: referenciaAnulacion(venta.id) },
+  });
+}
+
 export const actualizarVentaService = async (id: number, data: ActualizarVentaDTO) => {
-  return prisma.ventas.update({
-    where: { id },
-    data: {
-      ...(data.empleadoId !== undefined && { empleadoId: data.empleadoId }),
-      ...(data.clientesId !== undefined && { clientesId: data.clientesId }),
-      ...(data.fecha !== undefined && { fecha: data.fecha }),
-      ...(data.metodoPago !== undefined && { metodoPago: data.metodoPago }),
-      ...(data.tipoVenta !== undefined && { tipoVenta: data.tipoVenta }),
-      ...(data.total !== undefined && { total: data.total }),
-      ...(data.estado !== undefined && { estado: data.estado }),
-    },
-    include: {
-      clientes: true,
-      empleados: true,
-      venta_producto: {
-        include: {
-          productos: true,
+  return prisma.$transaction(async (tx) => {
+    const actual = await tx.ventas.findUnique({
+      where: { id },
+      include: { venta_producto: { include: { productos: { select: { nombreProducto: true } } } } },
+    });
+    if (!actual) throw new VentaError(404, "Venta no encontrada");
+
+    const estabaAnulada = esAnulada(actual.estado);
+    const quedaAnulada = data.estado !== undefined ? esAnulada(data.estado) : estabaAnulada;
+
+    if (!estabaAnulada && quedaAnulada) await anularVenta(tx, actual);
+    if (estabaAnulada && !quedaAnulada) await reactivarVenta(tx, actual);
+
+    return tx.ventas.update({
+      where: { id },
+      data: {
+        ...(data.empleadoId !== undefined && { empleadoId: data.empleadoId }),
+        ...(data.clientesId !== undefined && { clientesId: data.clientesId }),
+        ...(data.fecha !== undefined && { fecha: data.fecha }),
+        ...(data.metodoPago !== undefined && { metodoPago: data.metodoPago }),
+        ...(data.tipoVenta !== undefined && { tipoVenta: data.tipoVenta }),
+        ...(data.total !== undefined && { total: data.total }),
+        ...(data.estado !== undefined && { estado: data.estado }),
+      },
+      include: {
+        clientes: true,
+        empleados: true,
+        venta_producto: {
+          include: {
+            productos: true,
+          },
         },
       },
-    },
+    });
   });
 };
 
 export const eliminarVentaService = async (id: number) => {
   return prisma.$transaction(async (tx) => {
-    const items = await tx.venta_producto.findMany({ where: { ventaId: id } });
+    const venta = await tx.ventas.findUnique({ where: { id }, select: { estado: true } });
+    if (!venta) throw new VentaError(404, "Venta no encontrada");
+
+    // Una venta anulada ya devolvió su stock al anularse: no se suma dos veces.
+    const items = esAnulada(venta.estado) ? [] : await tx.venta_producto.findMany({ where: { ventaId: id } });
     for (const item of items) {
       await tx.productos.update({
         where: { id: item.productoId },

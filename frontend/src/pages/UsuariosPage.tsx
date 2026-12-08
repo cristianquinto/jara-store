@@ -39,7 +39,7 @@ export const UsuariosPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<UsuarioFormValues>({
+  } = useForm<z.input<typeof usuarioSchema>, unknown, UsuarioFormValues>({
     resolver: zodResolver(usuarioSchema),
     defaultValues: {
       nombre: '',

@@ -55,7 +55,7 @@ export const VentasPage: React.FC = () => {
     watch,
     setValue,
     formState: { errors },
-  } = useForm<VentaFormValues>({
+  } = useForm<z.input<typeof ventaSchema>, unknown, VentaFormValues>({
     resolver: zodResolver(ventaSchema),
     defaultValues: {
       clientesId: 1,

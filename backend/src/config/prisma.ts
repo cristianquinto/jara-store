@@ -8,4 +8,9 @@ import { PrismaClient } from "../generated/prisma/client";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL!});
 // "prisma" es el objeto que se importa en el resto de la app
 // para hacer consultas (ej: prisma.user.findMany(), prisma.post.create())
-export const prisma = new PrismaClient({ adapter });
+// El hash de la contraseña nunca sale en las consultas (ni en los include de
+// clientes/empleados). Solo el login lo pide de forma explícita con omit: { contrase_a: false }.
+export const prisma = new PrismaClient({
+  adapter,
+  omit: { usuarios: { contrase_a: true } },
+});

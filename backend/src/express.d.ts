@@ -1,9 +1,10 @@
-import { Request } from 'express';
+import type { UsuarioAutenticado } from "./middlewares/authMiddleware";
 
 declare global {
-    namespace Express {
-        interface Request {
-            usuarios?: any; // Reemplaza 'any' por la interfaz/tipo real de tu usuario si la tienes
-            }
-        }
+  namespace Express {
+    interface Request {
+      // Lo llena authMiddleware con los datos actuales del usuario (leídos de la base).
+      usuarios?: UsuarioAutenticado;
     }
+  }
+}

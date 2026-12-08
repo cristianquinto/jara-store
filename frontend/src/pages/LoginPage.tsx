@@ -5,6 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { BookOpen, Lock, Mail, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 import { loginSchema, LoginForm } from '../validations/loginSchema';
 import { useAuth } from '../context/authContext';
+import { rolFromUsuario } from '../utils/roles';
 
 export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
@@ -29,11 +30,11 @@ export const LoginPage: React.FC = () => {
     try {
       setSubmitting(true);
       setErrorMsg(null);
-      await login({
+      const usuario = await login({
         email: data.email,
         contrase_a: data.contrase_a,
       });
-      navigate('/dashboard');
+      navigate(rolFromUsuario(usuario) === 'Admin' ? '/dashboard' : '/productos');
     } catch (err: any) {
       setErrorMsg(err.message || 'Error al iniciar sesión. Verifica tus credenciales.');
     } finally {

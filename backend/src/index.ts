@@ -17,7 +17,11 @@ import ventaRoutes from "./routes/ventasRoutes";
 import ventaProductoRoutes from "./routes/ventaProductoRoutes";
 import cobranzaRoutes from "./routes/cobranzasRoutes";
 import contabilidadRoutes from "./routes/contabilidadRoutes";
+import tiendaRoutes from "./routes/tiendaRoutes";
 import { loginUsuario } from "./controllers/usuariosController";
+import { authMiddleware } from "./middlewares/authMiddleware";
+import { soloAdmin, lecturaLibreEscrituraAdmin } from "./middlewares/rolesMiddleware";
+import { limiteLogin } from "./middlewares/rateLimitMiddleware";
 import { bootstrapDemoData } from "./bootstrap";
 
 dotenv.config();
@@ -31,23 +35,31 @@ app.use(cors());
 app.use(express.json());
 
 // Auth
-app.post("/login", loginUsuario);
+app.post("/login", limiteLogin, loginUsuario);
 
 // Registro de endpoints de la API
 
+// Autorización por rol (además del authMiddleware de cada router):
+// - catálogo (productos, categorías, inventario): cualquier sesión puede consultar, solo Admin modifica.
+// - el resto de módulos internos: solo Admin.
+// - /usuarios protege sus rutas dentro del router porque /usuarios/login es pública.
+const admin = [authMiddleware, soloAdmin];
+const catalogo = [authMiddleware, lecturaLibreEscrituraAdmin];
+
 app.use("/usuarios", usuarioRoutes);
-app.use("/categorias", categoriaRoutes);
-app.use("/roles", rolRoutes);
-app.use("/permisos", permisoRoutes);
-app.use("/rol-permisos", rolPermisoRoutes);
-app.use("/clientes", clienteRoutes);
-app.use("/empleados", empleadoRoutes);
-app.use("/productos", productoRoutes);
-app.use("/inventarios", inventarioRoutes);
-app.use("/ventas", ventaRoutes);
-app.use("/venta-productos", ventaProductoRoutes);
-app.use("/cobranzas", cobranzaRoutes);
-app.use("/contabilidad", contabilidadRoutes);
+app.use("/categorias", catalogo, categoriaRoutes);
+app.use("/productos", catalogo, productoRoutes);
+app.use("/inventarios", catalogo, inventarioRoutes);
+app.use("/roles", admin, rolRoutes);
+app.use("/permisos", admin, permisoRoutes);
+app.use("/rol-permisos", admin, rolPermisoRoutes);
+app.use("/clientes", admin, clienteRoutes);
+app.use("/empleados", admin, empleadoRoutes);
+app.use("/ventas", admin, ventaRoutes);
+app.use("/venta-productos", admin, ventaProductoRoutes);
+app.use("/cobranzas", admin, cobranzaRoutes);
+app.use("/contabilidad", admin, contabilidadRoutes);
+app.use("/tienda", tiendaRoutes);
 
 // Verificación de salud
 app.get("/health", (_req, res) => {

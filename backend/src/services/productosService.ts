@@ -16,6 +16,26 @@ export const obtenerProductosService = async () => {
   });
 };
 
+/** Catálogo público de la tienda: solo productos activos con stock y campos aptos para mostrar. */
+export const obtenerProductosTiendaService = async () => {
+  return prisma.productos.findMany({
+    where: {
+      estado: { equals: "activo", mode: "insensitive" },
+      stock: { gt: 0 },
+    },
+    select: {
+      id: true,
+      nombreProducto: true,
+      descripcion: true,
+      precio: true,
+      stock: true,
+      imagenUrl: true,
+      categorias: { select: { id: true, nombre: true } },
+    },
+    orderBy: { id: "desc" },
+  });
+};
+
 export const obtenerProductoPorIdService = async (id: number) => {
   return prisma.productos.findUnique({
     where: { id },

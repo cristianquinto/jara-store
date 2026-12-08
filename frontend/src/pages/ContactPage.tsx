@@ -22,7 +22,7 @@ export const ContactPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ContactForm>({
+  } = useForm<z.input<typeof contactSchema>, unknown, ContactForm>({
     resolver: zodResolver(contactSchema),
   });
 

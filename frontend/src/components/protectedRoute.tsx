@@ -11,7 +11,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
   children,
   rolesPermitidos,
 }) => {
-  const { isAuthenticated, cargando, rolActivo } = useAuth();
+  const { isAuthenticated, cargando, rolActivo, esAdmin } = useAuth();
 
   if (cargando) {
     return (
@@ -38,7 +38,9 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
           <h2 className="text-lg font-bold text-slate-800 mb-2">Acceso Restringido</h2>
           <p className="text-sm text-slate-500 mb-4">
             Este módulo requiere permisos de <strong>{rolesPermitidos.join(', ')}</strong>.
-            Tu rol activo es <strong>{rolActivo}</strong>. Puedes cambiar a rol Admin usando el selector inferior del menú.
+            {esAdmin
+              ? 'Estás viendo el panel como Cliente. Vuelve a la vista Admin con el selector inferior del menú.'
+              : 'Tu cuenta no tiene acceso a este módulo. Si lo necesitas, pídeselo a un administrador.'}
           </p>
         </div>
       );

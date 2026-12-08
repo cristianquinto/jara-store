@@ -20,8 +20,11 @@ interface SidebarProps {
   className?: string;
 }
 
+// Módulos que un usuario con rol Cliente puede consultar (el backend solo le permite leer el catálogo).
+const RUTAS_CLIENTE = ['/inventario', '/productos'];
+
 export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
-  const { rolActivo, cambiarRol } = useAuth();
+  const { rolActivo, esAdmin, cambiarRol } = useAuth();
 
   const primaryNavItems = [
     { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
@@ -45,13 +48,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
   const visiblePrimary =
     rolActivo === 'Cliente'
       ? primaryNavItems.filter((item) =>
-          ['/dashboard', '/inventario', '/productos', '/ventas', '/cobranza'].includes(item.path)
+          RUTAS_CLIENTE.includes(item.path)
         )
       : primaryNavItems;
 
   const visibleSecondary =
     rolActivo === 'Cliente'
-      ? secondaryNavItems.filter((item) => item.path === '/clientes')
+      ? secondaryNavItems.filter((item) => RUTAS_CLIENTE.includes(item.path))
       : secondaryNavItems;
 
   return (
@@ -142,7 +145,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
         </nav>
       </div>
 
-      {/* Role Switcher in Bottom */}
+      {/* Selector de vista: solo para administradores (previsualizar la vista de Cliente) */}
+      {esAdmin && (
       <div className="pt-4 border-t border-slate-100">
         <div className="bg-slate-100/80 p-1 rounded-xl flex items-center">
           <button
@@ -169,6 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
           </button>
         </div>
       </div>
+      )}
     </aside>
   );
 };

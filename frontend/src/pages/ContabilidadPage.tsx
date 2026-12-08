@@ -37,7 +37,7 @@ export const ContabilidadPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ContabilidadFormValues>({
+  } = useForm<z.input<typeof contabilidadSchema>, unknown, ContabilidadFormValues>({
     resolver: zodResolver(contabilidadSchema),
     defaultValues: {
       fecha: new Date().toISOString().split('T')[0],

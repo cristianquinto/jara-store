@@ -1,5 +1,4 @@
-import { Request, Response, NextFunction } from 'express';
-import { z, ZodTypeAny } from 'zod';
+import { z } from 'zod';
 
 
 const contrase_a = z
@@ -22,19 +21,5 @@ export const loginSchema = z.object({
     email: z.string().trim().toLowerCase().email("Correo inválido"),
     contrase_a: z.string().min(1, 'Contraseña requerida').max(72),
 });
-
-export const validate =
-(schema: z.ZodTypeAny) => (req: any, res: any, next: any) => {
-    const result = schema.safeParse(req.body);
-    if (!result.success) {
-        return res.status(400).json({
-        message: 'Datos inválidos',
-        errors: result.error.flatten().fieldErrors,
-    });
-    }
-    req.body = result.data;
-    next();
-};
-
 
 export type LoginForm = z.infer<typeof loginSchema>;

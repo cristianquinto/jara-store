@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { prisma } from "./config/prisma";
+import { asegurarEmpleadoTienda } from "./services/tiendaService";
 
 async function ensureRole(nombre: string, descripcion: string) {
   const existing = await prisma.roles.findFirst({
@@ -89,6 +90,9 @@ export async function bootstrapDemoData() {
       },
     });
   }
+
+  // Empleado al que se asignan las ventas de la tienda en línea
+  await asegurarEmpleadoTienda();
 
   let categoria = await prisma.categorias.findFirst({
     where: { nombre: { equals: "General", mode: "insensitive" } },

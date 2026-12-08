@@ -39,7 +39,7 @@ export const ClientesPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ClienteFormValues>({
+  } = useForm<z.input<typeof clienteSchema>, unknown, ClienteFormValues>({
     resolver: zodResolver(clienteSchema),
     defaultValues: {
       tipo_documento: 'CC',

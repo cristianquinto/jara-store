@@ -57,7 +57,7 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CatalogFormValues>({
+  } = useForm<z.input<typeof catalogSchema>, unknown, CatalogFormValues>({
     resolver: zodResolver(catalogSchema),
     defaultValues: { nombre: '', descripcion: '', estado: 'activo' },
   });

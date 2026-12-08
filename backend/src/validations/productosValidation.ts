@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parcialSinDefaults } from "./parcial";
 
 export const productoSchema = z.object({
   nombreProducto: z.string().min(2, "Mínimo 2 caracteres").max(30, "Máximo 30 caracteres"),
@@ -11,7 +12,7 @@ export const productoSchema = z.object({
   imagenUrl: z.string().url("URL de imagen inválida").optional().nullable().or(z.string().optional().nullable()),
 });
 
-export const actualizarProductoSchema = productoSchema.partial();
+export const actualizarProductoSchema = parcialSinDefaults(productoSchema);
 
 export type CrearProductoDTO = z.infer<typeof productoSchema>;
 export type ActualizarProductoDTO = z.infer<typeof actualizarProductoSchema>;

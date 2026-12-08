@@ -1,12 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ArrowRight, ShieldCheck } from 'lucide-react';
+import { BookOpen, ArrowRight, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../../context/authContext';
+import { useCart } from '../../context/CartContext';
+import { CartDrawer } from '../tienda/CartDrawer';
 
 export const PublicNavbar: React.FC = () => {
   const { isAuthenticated } = useAuth();
+  const { totalItems, abrir } = useCart();
 
   return (
+    <>
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-3">
@@ -27,8 +31,8 @@ export const PublicNavbar: React.FC = () => {
           <Link to="/" className="hover:text-[#0D786A] transition-colors">
             Inicio
           </Link>
-          <a href="#modulos" className="hover:text-[#0D786A] transition-colors">
-            Módulos
+          <a href="/#coleccion" className="hover:text-[#0D786A] transition-colors">
+            Colección
           </a>
           <Link to="/planes" className="hover:text-[#0D786A] transition-colors">
             Planes
@@ -39,6 +43,19 @@ export const PublicNavbar: React.FC = () => {
         </nav>
 
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={abrir}
+            className="relative w-11 h-11 rounded-xl flex items-center justify-center text-slate-700 hover:bg-stone-100 hover:text-[#0D786A] transition-colors"
+            aria-label={`Abrir carrito (${totalItems} productos)`}
+          >
+            <ShoppingBag className="w-5 h-5" />
+            {totalItems > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-[#0D786A] text-white text-[11px] font-bold flex items-center justify-center tabular-nums ring-2 ring-white">
+                {totalItems > 99 ? '99+' : totalItems}
+              </span>
+            )}
+          </button>
           {isAuthenticated ? (
             <Link
               to="/dashboard"
@@ -56,10 +73,10 @@ export const PublicNavbar: React.FC = () => {
                 Iniciar Sesión
               </Link>
               <a
-                href="/#modulos"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-all shadow-xs hover:shadow-md"
+                href="/#coleccion"
+                className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-all shadow-xs hover:shadow-md"
               >
-                <span>Explorar Sistema</span>
+                <span>Ver colección</span>
                 <ArrowRight className="w-4 h-4" />
               </a>
             </>
@@ -67,5 +84,7 @@ export const PublicNavbar: React.FC = () => {
         </div>
       </div>
     </header>
+    <CartDrawer />
+    </>
   );
 };

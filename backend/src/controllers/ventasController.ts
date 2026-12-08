@@ -5,6 +5,7 @@ import {
   crearVentaService,
   actualizarVentaService,
   eliminarVentaService,
+  VentaError,
 } from "../services/ventasService";
 import { ventaSchema, actualizarVentaSchema } from "../validations/ventasValidation";
 
@@ -71,6 +72,9 @@ export const actualizarVenta = async (req: Request, res: Response) => {
     res.status(200).json(venta);
   } catch (error: any) {
     console.error(error);
+    if (error instanceof VentaError) {
+      return res.status(error.status).json({ mensaje: error.message });
+    }
     if (error.code === "P2025") {
       return res.status(404).json({ mensaje: "Venta no encontrada" });
     }
@@ -95,6 +99,9 @@ export const eliminarVenta = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error(error);
+    if (error instanceof VentaError) {
+      return res.status(error.status).json({ mensaje: error.message });
+    }
     if (error.code === "P2025") {
       return res.status(404).json({ mensaje: "Venta no encontrada" });
     }

@@ -1,23 +1,22 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { Usuario } from '../types';
 import { authService, LoginCredentials } from '../services/authService';
+import { rolFromUsuario } from '../utils/roles';
 
 interface AuthContextType {
   usuario: Usuario | null;
   rolActivo: 'Admin' | 'Cliente';
+  /** Rol real de la cuenta (el selector Admin/Cliente solo cambia la vista, y solo para administradores). */
+  esAdmin: boolean;
   isAuthenticated: boolean;
   cargando: boolean;
-  login: (credentials: LoginCredentials) => Promise<void>;
+  login: (credentials: LoginCredentials) => Promise<Usuario>;
   logout: () => void;
   cambiarRol: (rol: 'Admin' | 'Cliente') => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function rolFromUsuario(usuario: Usuario | null): 'Admin' | 'Cliente' {
-  const nombre = usuario?.roles?.nombre?.toLowerCase() || '';
-  return nombre.includes('cliente') ? 'Cliente' : 'Admin';
-}
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [usuario, setUsuario] = useState<Usuario | null>(null);
@@ -37,6 +36,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const res = await authService.login(credentials);
     setUsuario(res.usuario);
     setRolActivo(rolFromUsuario(res.usuario));
+    return res.usuario;
   };
 
   const logout = () => {
@@ -44,8 +44,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUsuario(null);
   };
 
+  const esAdmin = rolFromUsuario(usuario) === 'Admin';
+
+  // Un administrador puede previsualizar la vista de Cliente; un cliente no puede pasar a Admin.
   const cambiarRol = (nuevoRol: 'Admin' | 'Cliente') => {
-    setRolActivo(nuevoRol);
+    if (esAdmin) setRolActivo(nuevoRol);
   };
 
   return (
@@ -53,6 +56,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       value={{
         usuario,
         rolActivo,
+        esAdmin,
         isAuthenticated: !!usuario && authService.isAuthenticated(),
         cargando,
         login,

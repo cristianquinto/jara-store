@@ -37,7 +37,7 @@ export const CobranzaPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CobranzaFormValues>({
+  } = useForm<z.input<typeof cobranzaSchema>, unknown, CobranzaFormValues>({
     resolver: zodResolver(cobranzaSchema),
     defaultValues: {
       clienteId: 1,

@@ -32,7 +32,7 @@ export const CategoriasPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CategoriaFormValues>({
+  } = useForm<z.input<typeof categoriaSchema>, unknown, CategoriaFormValues>({
     resolver: zodResolver(categoriaSchema),
     defaultValues: {
       nombre: '',

@@ -1,4 +1,6 @@
+import { randomBytes } from "crypto";
 import { prisma } from "../config/prisma";
+import { crearUsuarioService } from "./usuariosService";
 import { CrearClienteDTO, ActualizarClienteDTO } from "../validations/clientesValidation";
 
 export const obtenerClientesService = async () => {
@@ -70,11 +72,12 @@ async function ensureUsuarioVinculado(email: string, nombre: string, rolPreferid
     throw new Error("No existen roles en el sistema. Reinicia el backend para crear los roles demo.");
   }
 
-  const { crearUsuarioService } = await import("./usuariosService");
   return crearUsuarioService({
     nombre: nombre.slice(0, 30),
     email,
-    contrase_a: "gescom123",
+    // Contraseña aleatoria que nadie conoce: para darle acceso al sistema, el Admin
+    // le asigna una contraseña desde el módulo Usuarios. (Antes era "gescom123" para todos.)
+    contrase_a: randomBytes(24).toString("hex"),
     rolId: rol.id,
   });
 }

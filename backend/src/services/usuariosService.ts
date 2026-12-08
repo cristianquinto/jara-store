@@ -63,9 +63,11 @@ export const eliminarUsuarioService = async (id: number) => {
   });
 };
 
-export const buscarUsuarioPorEmailService = async (email: string) => {
+// Única consulta que trae el hash: la usa el login para comparar la contraseña.
+export const buscarUsuarioParaLoginService = async (email: string) => {
   return prisma.usuarios.findUnique({
     where: { email },
+    omit: { contrase_a: false },
     include: {
       roles: true,
     },

@@ -16,6 +16,7 @@ const productoSchema = z.object({
   referencia: z.string().min(2, 'La referencia es requerida'),
   categoriaId: z.coerce.number().min(1, 'Selecciona una categoría'),
   descripcion: z.string().optional(),
+  imagenUrl: z.string().trim().url('Ingresa una URL válida (https://...)').or(z.literal('')).optional(),
   precio: z.coerce.number().min(0, 'El precio no puede ser negativo'),
   stock: z.coerce.number().int().min(0, 'El stock no puede ser negativo'),
   estado: z.string().min(1, 'Selecciona un estado'),
@@ -38,13 +39,14 @@ export const ProductosPage: React.FC = () => {
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<ProductoFormValues>({
+  } = useForm<z.input<typeof productoSchema>, unknown, ProductoFormValues>({
     resolver: zodResolver(productoSchema),
     defaultValues: {
       nombreProducto: '',
       referencia: '',
       categoriaId: 1,
       descripcion: '',
+      imagenUrl: '',
       precio: 0,
       stock: 0,
       estado: 'activo',
@@ -78,6 +80,7 @@ export const ProductosPage: React.FC = () => {
       referencia: `REF-${Math.floor(1000 + Math.random() * 9000)}`,
       categoriaId: categorias[0]?.id || 1,
       descripcion: '',
+      imagenUrl: '',
       precio: 0,
       stock: 1,
       estado: 'activo',
@@ -92,6 +95,7 @@ export const ProductosPage: React.FC = () => {
       referencia: item.referencia,
       categoriaId: item.categoriaId,
       descripcion: item.descripcion || '',
+      imagenUrl: item.imagenUrl || '',
       precio: item.precio,
       stock: item.stock,
       estado: item.estado,
@@ -321,6 +325,21 @@ export const ProductosPage: React.FC = () => {
               className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
               placeholder="Características y detalles técnicos..."
             />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              URL de la imagen (se muestra en la tienda)
+            </label>
+            <input
+              type="url"
+              {...register('imagenUrl')}
+              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              placeholder="https://..."
+            />
+            {errors.imagenUrl && (
+              <p className="text-xs text-rose-500 mt-1">{errors.imagenUrl.message}</p>
+            )}
           </div>
 
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
