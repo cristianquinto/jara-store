@@ -1,0 +1,97 @@
+/* Tokens de The Strip Store (Hallmark, marca propia: blanco y negro).
+ * Todo color y toda familia tipográfica del frontend sale de aquí: las clases de Tailwind
+ * (bg-paper, text-ink, border-rule, bg-accent…) y el CSS escrito a mano usan estos nombres. */
+@theme static {
+  /* Superficies: papel apenas cálido, nunca blanco puro. */
+  --color-paper: oklch(99.3% 0.002 75);
+  --color-paper-2: oklch(97.4% 0.003 75);
+  --color-paper-3: oklch(94.8% 0.004 75);
+
+  /* Tintas y reglas. muted da 4.9:1 sobre paper-3; rule-2 da 3:1 como borde de campo. */
+  --color-ink: oklch(17% 0.003 75);
+  --color-ink-2: oklch(35% 0.005 75);
+  --color-muted: oklch(49% 0.006 75);
+  --color-rule: oklch(91% 0.004 75);
+  --color-rule-2: oklch(64% 0.005 75);
+
+  /* La marca: el negro del logo es la acción principal. */
+  --color-accent: oklch(14.5% 0 0);
+  --color-accent-hover: oklch(28% 0.003 75);
+  --color-accent-ink: oklch(98.5% 0.002 75);
+  --color-focus: oklch(55% 0.19 255);
+  --color-marca: var(--color-accent);
+  --color-marca-hover: var(--color-accent-hover);
+
+  /* Bandas oscuras de la tienda (cabecera, portada, pie). */
+  --color-inverse: oklch(14.5% 0 0);
+  --color-inverse-2: oklch(22% 0.003 75);
+  --color-inverse-ink: oklch(98.5% 0.002 75);
+  --color-inverse-muted: oklch(76% 0.004 75);
+  --color-inverse-rule: oklch(32% 0.004 75);
+
+  /* Estados: siempre con texto o ícono, nunca solo color. */
+  --color-error: oklch(50% 0.19 27);
+  --color-error-strong: oklch(43% 0.17 27);
+  --color-error-soft: oklch(96.5% 0.018 27);
+  --color-error-edge: oklch(86% 0.06 27);
+  --color-success: oklch(47% 0.11 150);
+  --color-success-soft: oklch(96.5% 0.025 150);
+  --color-success-edge: oklch(86% 0.06 150);
+  --color-warning: oklch(48% 0.11 65);
+  --color-warning-soft: oklch(96.5% 0.03 85);
+  --color-warning-edge: oklch(86% 0.08 85);
+
+  /* Velo detrás de ventanas y cajones. */
+  --color-scrim: oklch(14.5% 0 0 / 0.45);
+
+  /* WhatsApp: el verde de esa plataforma, solo en sus botones (con texto en tinta). */
+  --color-whatsapp: oklch(77% 0.2 150);
+  --color-whatsapp-hover: oklch(72% 0.19 150);
+
+  /* Series de los gráficos: una rampa de luminosidad de la tinta de la marca, asignada siempre
+     en el mismo orden (ver config/coloresGraficos.ts). Cada serie lleva además su nombre escrito. */
+  --color-serie-1: oklch(17% 0.003 75);
+  --color-serie-2: oklch(42% 0.005 75);
+  --color-serie-3: oklch(64% 0.005 75);
+  --color-serie-4: oklch(84% 0.004 75);
+
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-body);
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+
+  /* Escala de pantalla de aplicación (razón 1.2 desde 16px). */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --text-display-s: 1.44rem;
+  --text-display: 1.728rem;
+  --text-section: 1.2rem;
+  --text-title: 1rem;
+  --text-lead: 1rem;
+  --tracking-display: -0.02em;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 2px oklch(20% 0.01 75 / 0.06);
+  --shadow-overlay: 0 16px 48px oklch(20% 0.01 75 / 0.18);
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-md: 1rem;
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --rule-hair: 1px;
+  --control-h: 40px;
+  --overlay: oklch(14.5% 0 0 / 0.45);
+}

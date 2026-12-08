@@ -143,21 +143,21 @@ export const ClientesPage: React.FC = () => {
     {
       key: 'id',
       header: 'ID',
-      render: (c) => <span className="font-mono text-xs text-slate-400">#{c.id}</span>,
+      render: (c) => <span className="font-mono text-xs text-muted">#{c.id}</span>,
     },
     {
       key: 'cliente',
-      header: 'CLIENTE',
+      header: 'Cliente',
       render: (c) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-8 h-8 rounded-full bg-paper-3 text-ink-2 flex items-center justify-center font-bold text-xs shrink-0">
             {c.nombres.charAt(0)}
           </div>
           <div>
-            <p className="font-semibold text-slate-800 text-sm">
+            <p className="font-medium text-ink text-sm">
               {c.nombres} {c.apellidos}
             </p>
-            <p className="text-[11px] text-slate-400 font-mono">
+            <p className="text-xs text-muted font-mono">
               {c.tipo_documento}: {c.numero_documento}
             </p>
           </div>
@@ -166,26 +166,26 @@ export const ClientesPage: React.FC = () => {
     },
     {
       key: 'email',
-      header: 'EMAIL',
-      render: (c) => <span className="text-xs text-slate-600">{c.email}</span>,
+      header: 'Email',
+      render: (c) => <span className="text-xs text-ink-2">{c.email}</span>,
     },
     {
       key: 'telefono',
-      header: 'TELÉFONO',
-      render: (c) => <span className="text-xs text-slate-600">{c.telefono}</span>,
+      header: 'Teléfono',
+      render: (c) => <span className="text-xs text-ink-2">{c.telefono}</span>,
     },
     {
       key: 'ubicacion',
-      header: 'UBICACIÓN',
+      header: 'Ubicación',
       render: (c) => (
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-muted">
           {c.ciudad || 'N/A'}{c.departamento ? `, ${c.departamento}` : ''}
         </span>
       ),
     },
     {
       key: 'estado',
-      header: 'ESTADO',
+      header: 'Estado',
       render: (c) => <Badge status={c.estado} />,
     },
   ];
@@ -193,10 +193,10 @@ export const ClientesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-ink">
           Cartera de Clientes
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-sm text-muted mt-1">
           Base de datos de compradores, números de identificación fiscal y canales de contacto
         </p>
       </div>
@@ -229,33 +229,36 @@ export const ClientesPage: React.FC = () => {
           <Alert message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Nombres</label>
+              <label htmlFor="f-nombres" className="etiqueta">Nombres<span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="text"
                 {...register('nombres')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-nombres"
+                className="campo"
               />
               {errors.nombres && (
-                <p className="text-xs text-rose-500 mt-1">{errors.nombres.message}</p>
+                <p className="campo-error">{errors.nombres.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Apellidos</label>
+              <label htmlFor="f-apellidos" className="etiqueta">Apellidos<span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="text"
                 {...register('apellidos')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-apellidos"
+                className="campo"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Tipo Doc.</label>
+              <label htmlFor="f-tipo_documento" className="etiqueta">Tipo Doc.<span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('tipo_documento')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-tipo_documento"
+                className="campo"
               >
                 <option value="CC">Cédula de Ciudadanía (CC)</option>
                 <option value="NIT">NIT Empresa</option>
@@ -265,56 +268,61 @@ export const ClientesPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Número Doc.</label>
+              <label htmlFor="f-numero_documento" className="etiqueta">Número Doc.<span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="text"
                 {...register('numero_documento')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-numero_documento"
+                className="campo"
               />
               {errors.numero_documento && (
-                <p className="text-xs text-rose-500 mt-1">{errors.numero_documento.message}</p>
+                <p className="campo-error">{errors.numero_documento.message}</p>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Correo Electrónico</label>
+              <label htmlFor="f-email" className="etiqueta">Correo Electrónico<span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="email"
                 {...register('email')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-email"
+                className="campo"
               />
               {errors.email && (
-                <p className="text-xs text-rose-500 mt-1">{errors.email.message}</p>
+                <p className="campo-error">{errors.email.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Teléfono</label>
+              <label htmlFor="f-telefono" className="etiqueta">Teléfono<span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="text"
                 {...register('telefono')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-telefono"
+                className="campo"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Ciudad</label>
+              <label htmlFor="f-ciudad" className="etiqueta">Ciudad</label>
               <input
                 type="text"
                 {...register('ciudad')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-ciudad"
+                className="campo"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+              <label htmlFor="f-estado" className="etiqueta">Estado<span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-estado"
+                className="campo"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -322,17 +330,17 @@ export const ClientesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="acciones-form">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="boton-sec"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
+              className="boton"
             >
               {editingItem ? 'Guardar Cambios' : 'Registrar Cliente'}
             </button>
@@ -349,27 +357,27 @@ export const ClientesPage: React.FC = () => {
           subtitle={`${viewingItem.nombres} ${viewingItem.apellidos}`}
         >
           <div className="space-y-3 text-sm">
-            <div className="bg-slate-50 p-4 rounded-xl space-y-2 border border-slate-100">
+            <div className="bg-paper-2 p-4 rounded-xl space-y-2 border border-rule">
               <div className="flex justify-between">
-                <span className="text-slate-500">Documento:</span>
-                <span className="font-semibold text-slate-800">
+                <span className="text-muted">Documento:</span>
+                <span className="font-medium text-ink">
                   {viewingItem.tipo_documento} {viewingItem.numero_documento}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Email:</span>
-                <span className="text-slate-800">{viewingItem.email}</span>
+                <span className="text-muted">Email:</span>
+                <span className="text-ink">{viewingItem.email}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Teléfono:</span>
-                <span className="text-slate-800">{viewingItem.telefono}</span>
+                <span className="text-muted">Teléfono:</span>
+                <span className="text-ink">{viewingItem.telefono}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Ciudad:</span>
-                <span className="text-slate-800">{viewingItem.ciudad || 'N/A'}</span>
+                <span className="text-muted">Ciudad:</span>
+                <span className="text-ink">{viewingItem.ciudad || 'N/A'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Estado:</span>
+                <span className="text-muted">Estado:</span>
                 <Badge status={viewingItem.estado} />
               </div>
             </div>
@@ -377,7 +385,7 @@ export const ClientesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingItem(null)}
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200 cursor-pointer"
+                className="boton-sec"
               >
                 Cerrar
               </button>

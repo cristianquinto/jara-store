@@ -5,18 +5,18 @@ import { enlaceWhatsapp, useInfoTienda } from '../../hooks/useInfoTienda';
 import { POLITICAS } from '../../config/politicasTienda';
 import { Logo, NOMBRE_MARCA } from '../marca/Logo';
 
-const enlaceCls = 'hover:text-white transition-colors';
+const enlaceCls = 'hover:text-inverse-ink transition-colors';
 
 export const PublicFooter: React.FC = () => {
   const info = useInfoTienda();
   const nombre = info?.nombre || NOMBRE_MARCA;
 
   return (
-    <footer className="bg-marca text-neutral-400 text-sm">
+    <footer className="bg-inverse text-inverse-muted text-sm">
       <div className="max-w-7xl mx-auto px-6 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-10">
           <div className="space-y-4">
-            <Link to="/" className="inline-block" aria-label={`${nombre} — inicio`}>
+            <Link to="/" className="inline-block" aria-label={`${nombre}, inicio`}>
               <Logo variante="claro" className="w-28 h-28" />
             </Link>
             <p className="leading-relaxed">
@@ -25,7 +25,7 @@ export const PublicFooter: React.FC = () => {
           </div>
 
           <nav aria-label="Tienda">
-            <h2 className="font-semibold text-white text-xs uppercase tracking-[0.2em] mb-4">Tienda</h2>
+            <h2 className="font-medium text-inverse-ink text-sm mb-4">Tienda</h2>
             <ul className="space-y-2.5">
               <li>
                 <a href="/#coleccion" className={enlaceCls}>
@@ -46,7 +46,7 @@ export const PublicFooter: React.FC = () => {
           </nav>
 
           <nav aria-label="Ayuda">
-            <h2 className="font-semibold text-white text-xs uppercase tracking-[0.2em] mb-4">Ayuda</h2>
+            <h2 className="font-medium text-inverse-ink text-sm mb-4">Ayuda</h2>
             <ul className="space-y-2.5">
               <li>
                 <Link to="/como-comprar#pagos" className={enlaceCls}>
@@ -72,7 +72,7 @@ export const PublicFooter: React.FC = () => {
           </nav>
 
           <div>
-            <h2 className="font-semibold text-white text-xs uppercase tracking-[0.2em] mb-4">Contáctanos</h2>
+            <h2 className="font-medium text-inverse-ink text-sm mb-4">Contáctanos</h2>
             <ul className="space-y-2.5">
               {info?.whatsapp && (
                 <li>
@@ -82,28 +82,28 @@ export const PublicFooter: React.FC = () => {
                     rel="noopener noreferrer"
                     className={`inline-flex items-center gap-2 ${enlaceCls}`}
                   >
-                    <MessageCircle className="w-4 h-4 text-white" />
+                    <MessageCircle className="w-4 h-4 text-inverse-ink" aria-hidden="true" />
                     WhatsApp
                   </a>
                 </li>
               )}
               {info?.telefono && (
                 <li className="inline-flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-white" />
+                  <Phone className="w-4 h-4 text-inverse-ink" aria-hidden="true" />
                   {info.telefono}
                 </li>
               )}
               {info?.email && (
                 <li>
                   <a href={`mailto:${info.email}`} className={`inline-flex items-center gap-2 ${enlaceCls}`}>
-                    <Mail className="w-4 h-4 text-white" />
+                    <Mail className="w-4 h-4 text-inverse-ink" aria-hidden="true" />
                     {info.email}
                   </a>
                 </li>
               )}
               {info?.ciudad && (
                 <li className="inline-flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-white" />
+                  <MapPin className="w-4 h-4 text-inverse-ink" aria-hidden="true" />
                   {info.ciudad}
                 </li>
               )}
@@ -116,11 +116,11 @@ export const PublicFooter: React.FC = () => {
           </div>
         </div>
 
-        <div className="border-t border-white/10 mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+        <div className="border-t border-inverse-rule mt-12 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-inverse-muted">
           <p>
             © {new Date().getFullYear()} {nombre}. Todos los derechos reservados.
           </p>
-          <Link to="/login" className="hover:text-neutral-300 transition-colors">
+          <Link to="/login" className="hover:text-inverse-ink transition-colors">
             Iniciar sesión
           </Link>
         </div>

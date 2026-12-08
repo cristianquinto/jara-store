@@ -30,11 +30,11 @@ export const CartDrawer: React.FC = () => {
   };
 
   return (
-    <div className={`fixed inset-0 z-50 ${abierto ? '' : 'pointer-events-none'}`} inert={!abierto}>
+    <div className={`fixed inset-0 z-[400] overflow-hidden ${abierto ? '' : 'pointer-events-none'}`} inert={!abierto}>
       {/* Fondo oscuro */}
       <div
         onClick={cerrarPanel}
-        className={`absolute inset-0 bg-slate-900/40 backdrop-blur-[2px] transition-opacity duration-300 ${abierto ? 'opacity-100' : 'opacity-0'}`}
+        className={`absolute inset-0 bg-scrim transition-opacity duration-300 ${abierto ? 'opacity-100' : 'opacity-0'}`}
       />
 
       {/* Panel */}
@@ -42,89 +42,87 @@ export const CartDrawer: React.FC = () => {
         role="dialog"
         aria-modal="true"
         aria-label="Carrito de compras"
-        className={`absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col transition-transform duration-300 ${
-          abierto ? 'translate-x-0' : 'translate-x-full'
+        className={`absolute right-0 top-0 h-full w-full max-w-md bg-paper flex flex-col transition-transform duration-300 ${
+          abierto ? 'translate-x-0 shadow-overlay' : 'translate-x-full'
         }`}
       >
-        <header className="flex items-center justify-between px-6 h-20 border-b border-stone-100">
+        <header className="flex items-center justify-between px-6 h-20 border-b border-rule">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Tu carrito</h2>
-            <p className="text-xs text-slate-500">
+            <h2 className="text-lg font-bold text-ink">Tu carrito</h2>
+            <p className="text-xs text-muted">
               {totalItems} {totalItems === 1 ? 'producto' : 'productos'}
             </p>
           </div>
           <button
             type="button"
             onClick={cerrarPanel}
-            className="w-10 h-10 rounded-xl flex items-center justify-center text-slate-500 hover:bg-stone-100 hover:text-slate-900 transition-colors"
+            className="boton-icono"
             aria-label="Cerrar carrito"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </header>
 
         {items.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
-            <div className="w-16 h-16 rounded-2xl bg-neutral-100 text-marca flex items-center justify-center mb-4">
-              <ShoppingBag className="w-7 h-7" />
-            </div>
-            <p className="font-semibold text-slate-900">Tu carrito está vacío</p>
-            <p className="text-sm text-slate-500 mt-1">Agrega prendas de la colección para empezar.</p>
+            <ShoppingBag className="w-8 h-8 text-muted mb-4" aria-hidden="true" />
+            <p className="font-medium text-ink">Tu carrito está vacío</p>
+            <p className="text-sm text-muted mt-1">Agrega prendas de la colección para empezar.</p>
             <a
               href="/#coleccion"
               onClick={cerrarPanel}
-              className="mt-6 inline-flex px-6 py-3 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors"
+              className="boton mt-6"
             >
               Ver colección
             </a>
           </div>
         ) : (
           <>
-            <ul className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-stone-100">
+            <ul className="flex-1 overflow-y-auto px-6 py-4 divide-y divide-rule">
               {items.map((item) => (
                 <li key={item.clave} className="flex gap-4 py-4">
                   <ImagenProducto
                     src={item.imagen}
                     alt={item.nombre}
-                    className="w-20 h-24 shrink-0 rounded-xl"
+                    className="w-20 h-24 shrink-0 rounded-lg"
                     iconClassName="w-8 h-8"
                   />
                   <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex items-start justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900 leading-snug">{item.nombre}</p>
+                      <p className="text-sm font-medium text-ink leading-snug">{item.nombre}</p>
                       <button
                         type="button"
                         onClick={() => quitar(item.clave)}
-                        className="text-slate-400 hover:text-red-600 transition-colors"
+                        className="boton-icono peligro -mt-1.5 -mr-2 shrink-0"
                         aria-label={`Quitar ${item.nombre}`}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="w-4 h-4" aria-hidden="true" />
                       </button>
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5">{formatoPrecio.format(item.precio)} c/u</p>
+                    <p className="text-sm text-muted mt-1">{formatoPrecio.format(item.precio)} c/u</p>
 
                     <div className="mt-auto pt-2 flex items-center justify-between">
-                      <div className="inline-flex items-center rounded-lg border border-stone-200">
+                      <div className="inline-flex items-center rounded-lg border border-rule-2">
                         <button
                           type="button"
                           onClick={() => cambiarCantidad(item.clave, item.cantidad - 1)}
-                          className="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-stone-100 rounded-l-lg"
+                          className="w-9 h-9 flex items-center justify-center text-ink-2 hover:bg-paper-3 active:bg-rule rounded-l-lg transition-colors"
                           aria-label="Restar una unidad"
                         >
-                          <Minus className="w-3.5 h-3.5" />
+                          <Minus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
-                        <span className="w-8 text-center text-sm font-semibold tabular-nums">{item.cantidad}</span>
+                        <span className="w-8 text-center text-sm font-medium tabular-nums" aria-live="polite">{item.cantidad}</span>
                         <button
                           type="button"
                           onClick={() => cambiarCantidad(item.clave, item.cantidad + 1)}
                           disabled={item.cantidad >= item.stock}
-                          className="w-8 h-8 flex items-center justify-center text-slate-600 hover:bg-stone-100 rounded-r-lg disabled:opacity-40 disabled:hover:bg-transparent"
+                          className="w-9 h-9 flex items-center justify-center text-ink-2 hover:bg-paper-3 active:bg-rule rounded-r-lg transition-colors disabled:opacity-55 disabled:cursor-not-allowed disabled:hover:bg-transparent"
                           aria-label="Sumar una unidad"
                         >
-                          <Plus className="w-3.5 h-3.5" />
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
-                      <p className="text-sm font-bold text-slate-900 tabular-nums">
+                      <p className="text-sm font-bold text-ink tabular-nums">
                         {formatoPrecio.format(item.precio * item.cantidad)}
                       </p>
                     </div>
@@ -133,25 +131,25 @@ export const CartDrawer: React.FC = () => {
               ))}
             </ul>
 
-            <footer className="border-t border-stone-100 px-6 py-5 space-y-4 bg-stone-50/60">
+            <footer className="border-t border-rule px-6 py-5 space-y-4 bg-paper-2">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-slate-600">Subtotal</span>
-                <span className="text-xl font-extrabold text-slate-900 tabular-nums">{formatoPrecio.format(subtotal)}</span>
+                <span className="text-sm text-ink-2">Subtotal</span>
+                <span className="text-xl font-bold text-ink tabular-nums">{formatoPrecio.format(subtotal)}</span>
               </div>
-              <p className="text-xs text-slate-500">El envío se calcula al finalizar la compra.</p>
+              <p className="text-xs text-muted">El envío se calcula al finalizar la compra.</p>
 
               <button
                 type="button"
                 onClick={irAlCheckout}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-marca hover:bg-marca-hover text-white font-semibold shadow-sm hover:shadow-md transition-all"
+                className="boton w-full min-h-12 text-base"
               >
                 Finalizar compra
               </button>
               <div className="flex items-center justify-between text-sm">
-                <button type="button" onClick={cerrarPanel} className="text-slate-600 hover:text-slate-900 font-medium">
+                <button type="button" onClick={cerrarPanel} className="min-h-9 text-ink-2 hover:text-ink font-medium underline-offset-4 hover:underline">
                   Seguir comprando
                 </button>
-                <button type="button" onClick={vaciar} className="text-slate-400 hover:text-red-600">
+                <button type="button" onClick={vaciar} className="min-h-9 text-muted hover:text-error underline-offset-4 hover:underline">
                   Vaciar carrito
                 </button>
               </div>

@@ -1,55 +1,215 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand · redesign: full
+ * paper: oklch(99.3% 0.002 75) · accent: oklch(14.5% 0 0) · display: system-ui · body: system-ui
+ * nav: kept (sidebar, 16 destinations by role; a drawer under 64rem) · signature: the ledger, every module a hairline table on paper · states: loading, empty, error, full
+ * axes: light/grotesk-sans/neutral · posture: restrained · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P3 H4 E4 S3 R5 V3 · weakest: S, a monochrome admin reads like any admin; the brand black is kept only for the one primary action and the current place, so the logo carries the identity */
+/* Hallmark · waive 23 · the black on the store's header, hero, call band and footer is --color-inverse, the brand's own field from the logo, not the accent · on the app screens the accent stays the one primary button and nothing else */
+/* Hallmark · dismissed 49 · ProductCard and Reportes buttons carry .boton, which sets white-space: nowrap in the components layer */
+/* Hallmark · reworded "Compra fácil, rápido y con estilo" to "Cómo comprar" · 54 names the eyebrow above it, and 69 the echo of the landing's closing head */
+/* Hallmark · dropped "Nueva colección disponible", "Productos destacados" and the "Cómo comprar" and "Contacto" labels · 54 names each eyebrow */
+/* Hallmark · dropped the hero's second "Comprar ahora" button · 19 names a stock second action, and it led to the same #coleccion as "Ver colección" */
+/* Hallmark · dropped "Espacio de Trabajo: Producción" in the app bar · 66 names decoration text, and it was fixed text that never read the real environment */
+/* Hallmark · dropped #ingresosGrad, #egresosGrad · the area fills became 2px lines (data-viz: no gradient in marks); the dashboard figures 0 to 4 were empty-chart axis ticks, now an empty state */
 @import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
 
-/* Colores de marca (The Strip Store: blanco y negro). Se usan como bg-marca, text-marca, etc. */
-@theme {
-  --color-marca: #0a0a0a;
-  --color-marca-hover: #262626;
+/* Piezas comunes de todos los módulos: campos, etiquetas, botones y acciones de formulario.
+   Un solo alto de control (40px, con 44px de área táctil), un solo radio por nivel. */
+@layer components {
+  .etiqueta {
+    display: block;
+    margin-bottom: var(--space-2xs);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--color-ink-2);
+  }
+  .etiqueta .requerido {
+    color: var(--color-error);
+    margin-left: var(--space-3xs);
+  }
+
+  .campo {
+    display: block;
+    width: 100%;
+    min-height: var(--control-h);
+    padding: 0 var(--space-sm);
+    font-size: var(--text-sm);
+    color: var(--color-ink);
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule-2);
+    border-radius: var(--radius-control);
+    transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  }
+  textarea.campo {
+    min-height: 5rem;
+    padding-block: var(--space-xs);
+    line-height: 1.5;
+  }
+  .campo::placeholder {
+    color: var(--color-muted);
+  }
+  .campo:hover {
+    border-color: var(--color-ink-2);
+  }
+  .campo:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: -1px;
+  }
+  .campo[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+  .campo:disabled,
+  .campo[readonly] {
+    background: var(--color-paper-2);
+  }
+  .campo:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .campo-error {
+    margin-top: var(--space-2xs);
+    font-size: var(--text-xs);
+    color: var(--color-error);
+  }
+
+  .boton,
+  .boton-sec,
+  .boton-peligro {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: var(--control-h);
+    padding: 0 var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+  .boton::after,
+  .boton-sec::after,
+  .boton-peligro::after {
+    content: '';
+    position: absolute;
+    inset: -2px 0;
+  }
+  .boton {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .boton:hover {
+    background: var(--color-accent-hover);
+  }
+  .boton-sec {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    border-color: var(--color-rule-2);
+  }
+  .boton-sec:hover {
+    background: var(--color-paper-2);
+    border-color: var(--color-ink-2);
+  }
+  .boton-peligro {
+    background: var(--color-error);
+    color: var(--color-accent-ink);
+  }
+  .boton-peligro:hover {
+    background: var(--color-error-strong);
+  }
+  .boton:active,
+  .boton-sec:active,
+  .boton-peligro:active {
+    transform: translateY(1px);
+  }
+  .boton:disabled,
+  .boton-sec:disabled,
+  .boton-peligro:disabled,
+  .boton-icono:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .boton-icono {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-control);
+    color: var(--color-muted);
+    cursor: pointer;
+    transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+  }
+  .boton-icono::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+  }
+  .boton-icono:hover {
+    background: var(--color-paper-3);
+    color: var(--color-ink);
+  }
+  .boton-icono:active {
+    background: var(--color-rule);
+  }
+  .boton-icono.peligro:hover {
+    background: var(--color-error-soft);
+    color: var(--color-error);
+  }
+
+  .acciones-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    margin-top: var(--space-xs);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-rule);
+  }
+
+  /* Ficha de solo lectura (ver detalles): pares término/valor separados por reglas finas. */
+  .ficha {
+    display: grid;
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    border-top: 1px solid var(--color-rule);
+    font-size: var(--text-sm);
+  }
+  .ficha > dt,
+  .ficha > dd {
+    margin: 0;
+    padding: var(--space-xs) 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .ficha > dt {
+    color: var(--color-muted);
+    padding-right: var(--space-md);
+  }
+  .ficha > dd {
+    color: var(--color-ink);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }
 
-:root {
-  --primary: #0a0a0a;
-  --primary-hover: #262626;
-  --primary-light: #f5f5f5;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #fafaf9;
-  color: #171717;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-/* Custom scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Entrada de ventanas modales (Modal.tsx) */
+/* Entrada de ventanas modales y del panel del carrito: solo opacidad y transform. */
 @keyframes modal-entrada {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.98);
+    transform: translateY(8px);
   }
 }
 .modal-entrada {
-  animation: modal-entrada 160ms ease-out;
+  animation: modal-entrada var(--dur-short) var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
   .modal-entrada {

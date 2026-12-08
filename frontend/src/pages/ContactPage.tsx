@@ -44,14 +44,16 @@ function datosGuardados(): Partial<ContactForm> {
   }
 }
 
-const inputCls =
-  'w-full text-sm bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none';
+const inputCls = 'campo min-h-11 text-base';
 
 const Campo: React.FC<{ label: string; error?: string; children: React.ReactNode }> = ({ label, error, children }) => (
   <label className="block">
-    <span className="block text-sm font-medium text-slate-700 mb-1.5">{label}</span>
+    <span className="etiqueta">
+      {label}
+      <span className="requerido" aria-hidden="true">*</span>
+    </span>
     {children}
-    {error && <span className="block text-xs text-rose-600 mt-1">{error}</span>}
+    {error && <span className="campo-error block">{error}</span>}
   </label>
 );
 
@@ -93,14 +95,13 @@ export const ContactPage: React.FC = () => {
   const formularioDisponible = info?.contactoDisponible !== false;
 
   return (
-    <div className="min-h-screen bg-stone-50 flex flex-col font-sans text-slate-900">
+    <div className="min-h-dvh bg-paper-2 flex flex-col font-sans text-ink">
       <PublicNavbar />
       <main className="flex-1 py-16 md:py-24">
         <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-12 items-start">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-marca">Contacto</span>
-            <h1 className="mt-3 text-4xl md:text-5xl font-extrabold tracking-tight">¿En qué te podemos ayudar?</h1>
-            <p className="mt-4 text-slate-500 text-lg leading-relaxed">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight">¿En qué te podemos ayudar?</h1>
+            <p className="mt-4 text-ink-2 text-lg leading-relaxed">
               Escríbenos si tienes dudas sobre tallas, el estado de tu pedido, pagos o cambios. Te respondemos lo
               antes posible.
             </p>
@@ -110,9 +111,9 @@ export const ContactPage: React.FC = () => {
                 href={enlaceWhatsapp(info.whatsapp, 'Hola, tengo una pregunta.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5b] text-white font-semibold transition-colors"
+                className="mt-8 inline-flex items-center gap-2 px-6 min-h-12 rounded-full bg-whatsapp hover:bg-whatsapp-hover text-ink font-medium transition-colors whitespace-nowrap"
               >
-                <MessageCircle className="w-5 h-5" />
+                <MessageCircle className="w-5 h-5" aria-hidden="true" />
                 Escríbenos por WhatsApp
               </a>
             )}
@@ -120,12 +121,10 @@ export const ContactPage: React.FC = () => {
             {canales.length > 0 && (
               <ul className="mt-8 space-y-4">
                 {canales.map(({ icon: Icono, texto, href }) => (
-                  <li key={texto} className="flex items-center gap-3 text-slate-600">
-                    <span className="w-10 h-10 rounded-xl bg-white border border-stone-100 shadow-sm flex items-center justify-center text-marca shrink-0">
-                      <Icono className="w-4 h-4" />
-                    </span>
+                  <li key={texto} className="flex items-center gap-3 text-ink-2">
+                    <Icono className="w-5 h-5 text-ink shrink-0" aria-hidden="true" />
                     {href ? (
-                      <a href={href} className="hover:text-marca transition-colors">
+                      <a href={href} className="hover:text-ink underline-offset-4 hover:underline">
                         {texto}
                       </a>
                     ) : (
@@ -136,25 +135,25 @@ export const ContactPage: React.FC = () => {
               </ul>
             )}
 
-            <p className="mt-8 text-sm text-slate-500">
+            <p className="mt-8 text-sm text-muted">
               ¿Dudas sobre envíos o cambios? Revisa{' '}
-              <Link to="/como-comprar" className="font-semibold text-marca hover:underline">
+              <Link to="/como-comprar" className="font-medium text-ink underline underline-offset-4">
                 cómo comprar
               </Link>
               .
             </p>
           </div>
 
-          <div className="bg-white rounded-3xl border border-stone-100 shadow-sm p-7 md:p-9">
+          <div className="bg-paper rounded-xl border border-rule p-6 md:p-9">
             {sent ? (
               <div className="text-center py-10">
-                <CheckCircle2 className="w-14 h-14 text-marca mx-auto" />
-                <h2 className="mt-4 text-2xl font-bold">¡Mensaje enviado!</h2>
-                <p className="mt-2 text-slate-500">Te responderemos al correo que nos dejaste.</p>
+                <CheckCircle2 className="w-12 h-12 text-success mx-auto" aria-hidden="true" />
+                <h2 className="mt-4 text-2xl font-bold mx-auto" role="status">Mensaje enviado</h2>
+                <p className="mt-2 text-muted">Te responderemos al correo que nos dejaste.</p>
                 <button
                   type="button"
                   onClick={() => setSent(false)}
-                  className="mt-6 text-sm font-semibold text-marca hover:underline cursor-pointer"
+                  className="boton-sec mt-6"
                 >
                   Enviar otro mensaje
                 </button>
@@ -208,7 +207,7 @@ export const ContactPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting || !formularioDisponible}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3.5 rounded-xl bg-marca hover:bg-marca-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold transition-colors cursor-pointer"
+                  className="boton w-full min-h-12 text-base"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
                   {isSubmitting ? 'Enviando…' : 'Enviar mensaje'}

@@ -1,16 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { Download, CheckCircle } from 'lucide-react';
 import { ventasService } from '../services/ventasService';
 import { contabilidadService } from '../services/contabilidadService';
@@ -18,7 +7,8 @@ import { Alert } from '../components/ui/Alert';
 import { apiMessage } from '../utils/http';
 import { money, toNumber } from '../utils/format';
 import type { Contabilidad, Venta } from '../types';
-import { COLOR_METODO_PAGO, COLOR_SERIE, COLOR_SIN_CATEGORIA } from '../config/coloresGraficos';
+import { colorMetodoPago, colorSerie, colorSinCategoria, colorReticula, colorEje } from '../config/coloresGraficos';
+import { Cifras } from '../components/ui/Cifras';
 
 type Periodo = '30d' | '90d' | 'ano' | '12m';
 
@@ -29,11 +19,11 @@ const PERIODOS: { valor: Periodo; etiqueta: string }[] = [
   { valor: '12m', etiqueta: 'Últimos 12 meses' },
 ];
 
-const METODOS: Record<string, { nombre: string; color: string }> = {
-  efectivo: { nombre: 'Efectivo', color: COLOR_METODO_PAGO.efectivo },
-  transferencia: { nombre: 'Transferencia', color: COLOR_METODO_PAGO.transferencia },
-  tarjeta: { nombre: 'Tarjeta', color: COLOR_METODO_PAGO.tarjeta },
-  credito: { nombre: 'Crédito', color: COLOR_METODO_PAGO.credito },
+const METODOS: Record<string, { nombre: string }> = {
+  efectivo: { nombre: 'Efectivo' },
+  transferencia: { nombre: 'Transferencia' },
+  tarjeta: { nombre: 'Tarjeta' },
+  credito: { nombre: 'Crédito' },
 };
 
 const MESES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
@@ -128,11 +118,12 @@ export const ReportesPage: React.FC = () => {
 
     const porMetodo = new Map<string, number>();
     for (const v of validas) porMetodo.set(v.metodoPago, (porMetodo.get(v.metodoPago) ?? 0) + toNumber(v.total));
+    const colores = colorMetodoPago();
     const pagos = [...porMetodo.entries()]
       .filter(([, valor]) => valor > 0)
       .map(([metodo, valor]) => ({
         name: METODOS[metodo]?.nombre ?? metodo,
-        color: METODOS[metodo]?.color ?? COLOR_SIN_CATEGORIA,
+        color: colores[metodo] ?? colorSinCategoria(),
         value: Number(valor.toFixed(2)),
         porcentaje: totalVentas > 0 ? Math.round((valor / totalVentas) * 100) : 0,
       }))
@@ -174,24 +165,24 @@ export const ReportesPage: React.FC = () => {
 
   const etiquetaPeriodo = PERIODOS.find((p) => p.valor === periodo)?.etiqueta.toLowerCase();
 
+  const serie = colorSerie();
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-10">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-            Reportes & Analítica Financiera
-          </h1>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink">Reportes &amp; analítica financiera</h1>
+          <p className="text-sm text-muted mt-1">
             Ventas, medios de pago y balance de ingresos y egresos ({etiquetaPeriodo})
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <select
             value={periodo}
             onChange={(e) => setPeriodo(e.target.value as Periodo)}
             aria-label="Periodo del reporte"
-            className="text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-700 shadow-2xs focus:outline-none"
+            className="campo w-auto pr-8"
           >
             {PERIODOS.map((p) => (
               <option key={p.valor} value={p.valor}>
@@ -201,18 +192,19 @@ export const ReportesPage: React.FC = () => {
           </select>
 
           <button
+            type="button"
             onClick={handleExport}
             disabled={!reporte || reporte.ventasPeriodo.length === 0}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-marca hover:bg-marca-hover disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-xl transition-all shadow-xs cursor-pointer"
+            className="boton"
           >
             {exportado ? (
               <>
-                <CheckCircle className="w-4 h-4" />
-                <span>Descargado</span>
+                <CheckCircle className="w-4 h-4" aria-hidden="true" />
+                <span role="status">Descargado</span>
               </>
             ) : (
               <>
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Exportar ventas (CSV)</span>
               </>
             )}
@@ -224,134 +216,119 @@ export const ReportesPage: React.FC = () => {
 
       {cargando || !reporte ? (
         <div className="min-h-[40vh] flex items-center justify-center" role="status" aria-label="Cargando">
-          <div className="w-9 h-9 border-3 border-marca border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-ink border-t-transparent rounded-full animate-spin" />
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                Ventas del periodo
-              </span>
-              <p className="text-3xl font-extrabold text-marca mt-2 tabular-nums">{money(reporte.totalVentas)}</p>
-              <p className="text-xs text-slate-500 mt-1">
-                {reporte.cantidad} {reporte.cantidad === 1 ? 'venta' : 'ventas'}
-                {reporte.anuladas > 0 && ` · ${reporte.anuladas} anulada${reporte.anuladas === 1 ? '' : 's'} (no suman)`}
-              </p>
-            </div>
+          <Cifras
+            cifras={[
+              {
+                etiqueta: 'Ventas del periodo',
+                valor: money(reporte.totalVentas),
+                detalle: (
+                  <>
+                    {reporte.cantidad} {reporte.cantidad === 1 ? 'venta' : 'ventas'}
+                    {reporte.anuladas > 0 && (
+                      <>
+                        <br />
+                        {reporte.anuladas} anulada{reporte.anuladas === 1 ? '' : 's'} (no suman)
+                      </>
+                    )}
+                  </>
+                ),
+              },
+              { etiqueta: 'Ticket promedio', valor: money(reporte.ticket), detalle: 'Valor medio por venta no anulada' },
+              {
+                etiqueta: 'Balance (ingresos − egresos)',
+                valor: money(reporte.balance),
+                tono: reporte.balance < 0 ? 'error' : 'normal',
+                detalle: (
+                  <>
+                    Ingresos {money(reporte.ingresos)}
+                    <br />
+                    Egresos {money(reporte.egresos)}
+                  </>
+                ),
+              },
+            ]}
+          />
 
-            <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                Ticket promedio
-              </span>
-              <p className="text-3xl font-extrabold text-slate-900 mt-2 tabular-nums">{money(reporte.ticket)}</p>
-              <p className="text-xs text-slate-500 mt-1">Valor medio por venta no anulada</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-xs">
-              <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
-                Balance (ingresos − egresos)
-              </span>
-              <p
-                className={`text-3xl font-extrabold mt-2 tabular-nums ${
-                  reporte.balance >= 0 ? 'text-emerald-600' : 'text-rose-600'
-                }`}
-              >
-                {money(reporte.balance)}
-              </p>
-              <p className="text-xs text-slate-500 mt-1">
-                Ingresos {money(reporte.ingresos)} · Egresos {money(reporte.egresos)}
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 bg-white rounded-2xl p-6 border border-slate-100 shadow-xs flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-4 mb-4">
-                <h3 className="font-bold text-slate-800 text-sm">Ingresos vs egresos por mes</h3>
-                <div className="flex items-center gap-4 text-xs font-medium text-slate-600">
-                  {(['ingresos', 'egresos'] as const).map((serie) => (
-                    <span key={serie} className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLOR_SERIE[serie] }} />
-                      {serie === 'ingresos' ? 'Ingresos' : 'Egresos'}
-                    </span>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-10">
+            <section className="lg:col-span-2 min-w-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 pb-3 border-b border-ink">
+                <h2 className="text-lg font-bold text-ink">Ingresos vs egresos por mes</h2>
+                <ul className="flex items-center gap-5 text-sm text-ink-2" aria-label="Leyenda">
+                  {(['ingresos', 'egresos'] as const).map((s) => (
+                    <li key={s} className="flex items-center gap-2">
+                      <span className="w-3 h-3 rounded-sm" style={{ backgroundColor: serie[s] }} aria-hidden="true" />
+                      {s === 'ingresos' ? 'Ingresos' : 'Egresos'}
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
-              <div className="w-full h-64">
+              <div className="w-full h-64 pt-4" role="img" aria-label="Gráfico de barras de ingresos y egresos por mes">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={reporte.porMes} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                    <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
-                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#94a3b8' }} />
+                  <BarChart data={reporte.porMes} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={2}>
+                    <CartesianGrid vertical={false} stroke={colorReticula()} />
+                    <XAxis dataKey="mes" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: colorEje() }} />
+                    <YAxis axisLine={false} tickLine={false} width={56} tick={{ fontSize: 12, fill: colorEje() }} />
                     <Tooltip
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="bg-slate-900 text-white text-xs p-2 rounded-lg space-y-1">
-                              <p className="font-semibold text-slate-300">{label}</p>
-                              <p className="flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR_SERIE.ingresos }} />
-                                Ingresos: {money(payload[0]?.value)}
-                              </p>
-                              <p className="flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: COLOR_SERIE.egresos }} />
-                                Egresos: {money(payload[1]?.value)}
-                              </p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
+                      cursor={{ fill: colorReticula(), opacity: 0.4 }}
+                      content={({ active, payload, label }) =>
+                        active && payload && payload.length ? (
+                          <div className="bg-paper text-ink text-xs p-3 rounded-lg border border-rule shadow-overlay space-y-1">
+                            <p className="font-medium">{label}</p>
+                            <p className="num">Ingresos: {money(payload[0]?.value)}</p>
+                            <p className="num">Egresos: {money(payload[1]?.value)}</p>
+                          </div>
+                        ) : null
+                      }
                     />
-                    <Bar dataKey="ingresos" name="Ingresos" fill={COLOR_SERIE.ingresos} radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="egresos" name="Egresos" fill={COLOR_SERIE.egresos} radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="ingresos" name="Ingresos" fill={serie.ingresos} radius={[4, 4, 0, 0]} maxBarSize={24} />
+                    <Bar dataKey="egresos" name="Egresos" fill={serie.egresos} radius={[4, 4, 0, 0]} maxBarSize={24} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </div>
+            </section>
 
-            <div className="bg-white rounded-2xl p-6 border border-slate-100 shadow-xs flex flex-col justify-between">
-              <h3 className="font-bold text-slate-800 text-sm mb-2">Medios de pago utilizados</h3>
+            {/* Medios de pago: partes de un todo, en una sola barra apilada y su lista con cifras */}
+            <section className="min-w-0">
+              <div className="pb-3 border-b border-ink">
+                <h2 className="text-lg font-bold text-ink">Medios de pago utilizados</h2>
+              </div>
               {reporte.pagos.length === 0 ? (
-                <p className="h-56 flex items-center justify-center text-sm text-slate-400 text-center">
-                  No hay ventas en este periodo.
-                </p>
+                <p className="py-10 text-sm text-muted text-center">No hay ventas en este periodo.</p>
               ) : (
                 <>
-                  <div className="w-full h-56 flex items-center justify-center">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={reporte.pagos}
-                          cx="50%"
-                          cy="50%"
-                          innerRadius={50}
-                          outerRadius={75}
-                          paddingAngle={4}
-                          dataKey="value"
-                        >
-                          {reporte.pagos.map((entry) => (
-                            <Cell key={entry.name} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(valor) => money(valor)} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="flex flex-wrap justify-center gap-4 text-xs font-medium text-slate-600 border-t border-slate-100 pt-3">
+                  <div
+                    className="mt-5 flex h-6 w-full gap-0.5 overflow-hidden rounded"
+                    role="img"
+                    aria-label={reporte.pagos.map((p) => `${p.name} ${p.porcentaje}%`).join(', ')}
+                  >
                     {reporte.pagos.map((item) => (
-                      <div key={item.name} className="flex items-center gap-1.5">
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                        <span>
-                          {item.name} · {item.porcentaje}%
-                        </span>
-                      </div>
+                      <div
+                        key={item.name}
+                        title={`${item.name}: ${money(item.value)}`}
+                        style={{ flexGrow: item.value, flexBasis: 0, backgroundColor: item.color }}
+                      />
                     ))}
                   </div>
+                  <ul className="mt-4">
+                    {reporte.pagos.map((item) => (
+                      <li key={item.name} className="flex items-center justify-between gap-3 py-2.5 border-b border-rule text-sm">
+                        <span className="flex items-center gap-2 text-ink-2">
+                          <span className="w-3 h-3 rounded-sm shrink-0" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                          {item.name}
+                        </span>
+                        <span className="num text-ink">
+                          {money(item.value)} <span className="text-muted">({item.porcentaje}%)</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </>
               )}
-            </div>
+            </section>
           </div>
         </>
       )}

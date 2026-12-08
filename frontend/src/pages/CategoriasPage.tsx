@@ -118,26 +118,26 @@ export const CategoriasPage: React.FC = () => {
     {
       key: 'id',
       header: 'ID',
-      render: (c) => <span className="font-mono text-xs text-slate-400">#{c.id}</span>,
+      render: (c) => <span className="font-mono text-xs text-muted">#{c.id}</span>,
     },
     {
       key: 'nombre',
-      header: 'CATEGORÍA',
+      header: 'Categoría',
       render: (c) => (
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-lg bg-neutral-100 text-marca flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-paper-3 text-marca flex items-center justify-center font-bold text-xs shrink-0">
             <Tags className="w-4 h-4" />
           </div>
           <div>
-            <p className="font-semibold text-slate-800 text-sm">{c.nombre}</p>
-            <p className="text-xs text-slate-400">{c.descripcion || 'Sin descripción'}</p>
+            <p className="font-medium text-ink text-sm">{c.nombre}</p>
+            <p className="text-xs text-muted">{c.descripcion || 'Sin descripción'}</p>
           </div>
         </div>
       ),
     },
     {
       key: 'estado',
-      header: 'ESTADO',
+      header: 'Estado',
       render: (c) => <Badge status={c.estado} />,
     },
   ];
@@ -145,10 +145,10 @@ export const CategoriasPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-ink">
           Categorías de Productos
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-sm text-muted mt-1">
           Familias y clasificaciones para segmentar el inventario y catálogo comercial
         </p>
       </div>
@@ -177,54 +177,57 @@ export const CategoriasPage: React.FC = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Alert message={formError} />
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-nombre" className="etiqueta">
               Nombre de la Categoría
-            </label>
+            <span className="requerido" aria-hidden="true">*</span></label>
             <input
               type="text"
               {...register('nombre')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-nombre"
+              className="campo"
               placeholder="Ej. Tecnología"
             />
             {errors.nombre && (
-              <p className="text-xs text-rose-500 mt-1">{errors.nombre.message}</p>
+              <p className="campo-error">{errors.nombre.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-descripcion" className="etiqueta">
               Descripción
             </label>
             <textarea
               rows={2}
               {...register('descripcion')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-descripcion"
+              className="campo"
               placeholder="Breve reseña del tipo de artículos incluidos..."
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+            <label htmlFor="f-estado" className="etiqueta">Estado<span className="requerido" aria-hidden="true">*</span></label>
             <select
               {...register('estado')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-estado"
+              className="campo"
             >
               <option value="activo">Activo</option>
               <option value="inactivo">Inactivo</option>
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="acciones-form">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="boton-sec"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
+              className="boton"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Categoría'}
             </button>
@@ -241,17 +244,17 @@ export const CategoriasPage: React.FC = () => {
           subtitle={viewingItem.nombre}
         >
           <div className="space-y-3 text-sm">
-            <div className="bg-slate-50 p-4 rounded-xl space-y-2 border border-slate-100">
+            <div className="bg-paper-2 p-4 rounded-xl space-y-2 border border-rule">
               <div className="flex justify-between">
-                <span className="text-slate-500">Nombre:</span>
-                <span className="font-semibold text-slate-800">{viewingItem.nombre}</span>
+                <span className="text-muted">Nombre:</span>
+                <span className="font-medium text-ink">{viewingItem.nombre}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Descripción:</span>
-                <span className="text-slate-800">{viewingItem.descripcion || 'Sin descripción'}</span>
+                <span className="text-muted">Descripción:</span>
+                <span className="text-ink">{viewingItem.descripcion || 'Sin descripción'}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Estado:</span>
+                <span className="text-muted">Estado:</span>
                 <Badge status={viewingItem.estado} />
               </div>
             </div>
@@ -259,7 +262,7 @@ export const CategoriasPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingItem(null)}
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200 cursor-pointer"
+                className="boton-sec"
               >
                 Cerrar
               </button>

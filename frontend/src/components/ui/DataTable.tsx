@@ -24,6 +24,12 @@ interface DataTableProps<T> {
   loading?: boolean;
 }
 
+const alineacion = (align?: Column<unknown>['align']) =>
+  align === 'center' ? 'md:text-center' : align === 'right' ? 'md:text-right' : 'text-left';
+
+// Libro de registros de cada módulo: una tabla sobre el papel, con reglas finas entre filas.
+// En pantallas pequeñas cada fila se apila como una ficha con la etiqueta de cada columna,
+// para que el nombre del registro y sus acciones siempre queden a la vista.
 export function DataTable<T extends { id: number | string }>({
   title,
   subtitle,
@@ -55,29 +61,34 @@ export function DataTable<T extends { id: number | string }>({
   }, [filteredData, currentPage, itemsPerPage]);
 
   const hasActions = onView || onEdit || onDelete;
+  const totalColumnas = columns.length + (hasActions ? 1 : 0);
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-xs overflow-hidden">
-      {/* Top Header & Controls */}
-      <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          {title && <h2 className="text-xl font-bold text-slate-900 tracking-tight">{title}</h2>}
-          {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+    <section className="min-w-0">
+      {/* Encabezado: título a la izquierda, búsqueda, filtros y la acción principal a la derecha */}
+      <div className="flex flex-col gap-4 pb-4 md:flex-row md:items-end md:justify-between">
+        <div className="min-w-0">
+          {title && <h2 className="text-lg font-bold text-ink">{title}</h2>}
+          {subtitle && <p className="text-sm text-muted mt-1">{subtitle}</p>}
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
           {searchField && (
-            <div className="relative">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <div className="relative w-full sm:w-64">
+              <Search
+                className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
               <input
-                type="text"
-                placeholder="Buscar..."
+                type="search"
+                aria-label={title ? `Buscar en ${title.toLowerCase()}` : 'Buscar'}
+                placeholder="Buscar…"
                 value={searchTerm}
                 onChange={(e) => {
                   setSearchTerm(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="pl-9 pr-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-marca/20 focus:border-marca transition-all w-48 sm:w-60"
+                className="campo pl-9"
               />
             </div>
           )}
@@ -85,61 +96,57 @@ export function DataTable<T extends { id: number | string }>({
           {filterComponent}
 
           {onAddNew && (
-            <button
-              onClick={onAddNew}
-              className="inline-flex items-center gap-1.5 px-4 py-2 bg-marca hover:bg-marca-hover text-white text-sm font-medium rounded-xl transition-all shadow-xs hover:shadow-md cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
+            <button type="button" onClick={onAddNew} className="boton">
+              <Plus className="w-4 h-4" aria-hidden="true" />
               <span>{addNewLabel}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Table Element */}
-      <div className="overflow-x-auto">
+      <div className="md:overflow-x-auto border-t border-ink">
         <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50/70 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <thead className="max-md:hidden border-b border-rule">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
-                  className={`px-5 py-3.5 ${
-                    col.align === 'center'
-                      ? 'text-center'
-                      : col.align === 'right'
-                      ? 'text-right'
-                      : 'text-left'
-                  }`}
+                  scope="col"
+                  className={`px-4 first:pl-0 py-3 text-xs font-medium text-muted whitespace-nowrap ${alineacion(col.align)}`}
                 >
                   {col.header}
                 </th>
               ))}
-              {hasActions && <th className="px-5 py-3.5 text-right">Acciones</th>}
+              {hasActions && (
+                <th scope="col" className="pl-4 pr-0 py-3 text-xs font-medium text-muted text-right whitespace-nowrap">
+                  Acciones
+                </th>
+              )}
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-slate-700">
+          <tbody className="text-ink-2">
             {loading ? (
-              <tr>
-                <td
-                  colSpan={columns.length + (hasActions ? 1 : 0)}
-                  className="px-5 py-12 text-center text-slate-400"
-                >
-                  <div className="inline-flex flex-col items-center gap-2">
-                    <div className="w-8 h-8 border-2 border-marca border-t-transparent rounded-full animate-spin" />
-                    <p className="text-xs">Cargando registros...</p>
-                  </div>
-                </td>
-              </tr>
+              Array.from({ length: 3 }, (_, i) => (
+                <tr key={i} className="border-b border-rule" aria-hidden="true">
+                  <td colSpan={totalColumnas} className="py-4">
+                    <div className="flex items-center gap-4">
+                      <div className="h-3 w-1/4 rounded bg-paper-3" />
+                      <div className="h-3 w-1/3 rounded bg-paper-3" />
+                      <div className="h-3 w-1/6 rounded bg-paper-3" />
+                    </div>
+                  </td>
+                </tr>
+              ))
             ) : paginatedData.length === 0 ? (
               <tr>
-                <td
-                  colSpan={columns.length + (hasActions ? 1 : 0)}
-                  className="px-5 py-12 text-center text-slate-400"
-                >
-                  <p className="font-medium text-slate-500">No se encontraron registros</p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Prueba modificando los filtros o añade un nuevo elemento
+                <td colSpan={totalColumnas} className="py-12 text-center">
+                  <p className="font-medium text-ink">No se encontraron registros</p>
+                  <p className="text-sm text-muted mt-1">
+                    {searchTerm.trim()
+                      ? 'Ningún registro coincide con la búsqueda. Prueba con otras palabras.'
+                      : onAddNew
+                        ? `Usa «${addNewLabel}» para registrar el primero.`
+                        : 'Cuando haya registros, aparecerán aquí.'}
                   </p>
                 </td>
               </tr>
@@ -147,51 +154,52 @@ export function DataTable<T extends { id: number | string }>({
               paginatedData.map((item) => (
                 <tr
                   key={item.id}
-                  className="hover:bg-slate-50/80 transition-colors group"
+                  className="border-b border-rule hover:bg-paper-2 transition-colors max-md:block max-md:py-3"
                 >
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={`px-5 py-3.5 ${
-                        col.align === 'center'
-                          ? 'text-center'
-                          : col.align === 'right'
-                          ? 'text-right'
-                          : 'text-left'
-                      }`}
+                      data-label={col.header}
+                      className={`px-4 first:pl-0 py-3 align-middle ${alineacion(col.align)} max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:px-0 max-md:py-1.5 max-md:text-right max-md:before:content-[attr(data-label)] max-md:before:text-xs max-md:before:text-muted max-md:before:text-left max-md:before:shrink-0`}
                     >
                       {col.render ? col.render(item) : ((item as Record<string, unknown>)[col.key] as React.ReactNode)}
                     </td>
                   ))}
 
                   {hasActions && (
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="pl-4 pr-0 py-3 text-right max-md:block max-md:pt-2 max-md:pl-0">
                       <div className="inline-flex items-center justify-end gap-1">
                         {onView && (
                           <button
+                            type="button"
                             onClick={() => onView(item)}
                             title="Ver detalles"
-                            className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                            aria-label="Ver detalles"
+                            className="boton-icono"
                           >
-                            <Eye className="w-4 h-4" />
+                            <Eye className="w-4 h-4" aria-hidden="true" />
                           </button>
                         )}
                         {onEdit && (
                           <button
+                            type="button"
                             onClick={() => onEdit(item)}
                             title="Editar"
-                            className="p-1.5 text-slate-400 hover:text-marca hover:bg-neutral-100 rounded-lg transition-colors cursor-pointer"
+                            aria-label="Editar"
+                            className="boton-icono"
                           >
-                            <Edit2 className="w-4 h-4" />
+                            <Edit2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         )}
                         {onDelete && (
                           <button
+                            type="button"
                             onClick={() => onDelete(item)}
                             title="Eliminar"
-                            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                            aria-label="Eliminar"
+                            className="boton-icono peligro"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
                         )}
                       </div>
@@ -202,40 +210,46 @@ export function DataTable<T extends { id: number | string }>({
             )}
           </tbody>
         </table>
+        {loading && (
+          <p className="visually-hidden" role="status">
+            Cargando registros…
+          </p>
+        )}
       </div>
 
-      {/* Pagination Footer */}
+      {/* Paginación */}
       {totalPages > 1 && (
-        <div className="px-5 py-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 bg-white">
-          <span>
-            Mostrando <strong className="text-slate-700">{(currentPage - 1) * itemsPerPage + 1}</strong> -{' '}
-            <strong className="text-slate-700">
-              {Math.min(currentPage * itemsPerPage, filteredData.length)}
-            </strong>{' '}
-            de <strong className="text-slate-700">{filteredData.length}</strong> resultados
+        <div className="pt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+          <span className="num">
+            {(currentPage - 1) * itemsPerPage + 1} a {Math.min(currentPage * itemsPerPage, filteredData.length)} de{' '}
+            {filteredData.length} registros
           </span>
 
           <div className="flex items-center gap-1">
             <button
+              type="button"
               onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
               disabled={currentPage === 1}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Página anterior"
+              className="boton-icono"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
-            <span className="px-2.5 font-medium text-slate-700">
+            <span className="num px-2 text-ink-2">
               {currentPage} / {totalPages}
             </span>
             <button
+              type="button"
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
               disabled={currentPage === totalPages}
-              className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Página siguiente"
+              className="boton-icono"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

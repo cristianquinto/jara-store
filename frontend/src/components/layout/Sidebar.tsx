@@ -80,85 +80,75 @@ export const Sidebar: React.FC<SidebarProps> = ({ className = '' }) => {
   );
 
   return (
-    <aside
-      className={`w-64 bg-white border-r border-slate-100 flex flex-col justify-between h-screen sticky top-0 px-4 py-5 select-none ${className}`}
-    >
-      <div className="min-h-0 overflow-y-auto">
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 px-2 mb-8">
-          <Logo variante="oscuro" className="w-12 h-12" />
-          <div className="flex flex-col">
-            <span className="font-bold text-slate-900 text-base leading-tight tracking-tight">
-              The Strip Store
-            </span>
-            <span className="text-[11px] font-normal text-slate-400 leading-tight">
-              {rolActivo === 'Cliente' ? 'Mi cuenta' : 'Panel de gestión'}
-            </span>
-          </div>
+    <aside className={`w-full h-full bg-paper-2 border-r border-rule flex flex-col select-none ${className}`}>
+      {/* Marca */}
+      <div className="shrink-0 flex items-center gap-3 px-5 pt-5 pb-4">
+        <Logo variante="oscuro" className="w-11 h-11" />
+        <div className="flex flex-col min-w-0">
+          <span className="font-bold text-ink text-base leading-tight">The Strip Store</span>
+          <span className="text-xs text-muted leading-tight">
+            {rolActivo === 'Cliente' ? 'Mi cuenta' : 'Panel de gestión'}
+          </span>
         </div>
+      </div>
 
-        <nav className="space-y-1" aria-label="Menú principal">
-          {secciones.map((seccion, idx) => (
-            <div key={seccion.titulo ?? idx} className={idx > 0 ? 'pt-4' : ''}>
-              {seccion.titulo && (
-                <div className="pb-2 px-3">
-                  <div className="border-t border-slate-100 mb-3" />
-                  <p className="text-[11px] font-semibold text-slate-400">{seccion.titulo}</p>
-                </div>
-              )}
-              <div className="space-y-1">
-                {seccion.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
+      <nav className="flex-1 min-h-0 overflow-y-auto px-3 pb-4" aria-label="Menú principal">
+        {secciones.map((seccion, idx) => (
+          <div key={seccion.titulo ?? idx} className={idx > 0 ? 'mt-3 pt-3 border-t border-rule' : ''}>
+            {seccion.titulo && <p className="px-3 pb-1.5 text-xs font-medium text-muted">{seccion.titulo}</p>}
+            <ul className="space-y-0.5">
+              {seccion.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.path}>
                     <NavLink
-                      key={item.path}
                       to={item.path}
                       className={({ isActive }) =>
-                        `flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm transition-colors duration-150 ${
+                        `flex items-center gap-3 min-h-9 px-3 rounded-lg text-sm transition-colors duration-[120ms] ${
                           isActive
-                            ? 'bg-marca text-white shadow-xs font-semibold'
-                            : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                            ? 'bg-paper-3 text-ink font-medium'
+                            : 'text-ink-2 hover:text-ink hover:bg-paper-3'
                         }`
                       }
                     >
                       {({ isActive }) => (
                         <>
-                          <Icon className={`w-5 h-5 ${isActive ? 'text-white' : 'text-slate-500'}`} aria-hidden="true" />
+                          <Icon className={`w-[18px] h-[18px] shrink-0 ${isActive ? 'text-ink' : 'text-muted'}`} aria-hidden="true" />
                           <span>{item.label}</span>
                         </>
                       )}
                     </NavLink>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
 
-          {rolActivo === 'Cliente' && (
-            <a
-              href="/"
-              className="mt-4 flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl font-medium text-sm text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors"
-            >
-              <Store className="w-5 h-5 text-slate-500" aria-hidden="true" />
-              <span>Seguir comprando</span>
-            </a>
-          )}
-        </nav>
-      </div>
+        {rolActivo === 'Cliente' && (
+          <a
+            href="/"
+            className="mt-3 pt-3 border-t border-rule flex items-center gap-3 min-h-9 px-3 rounded-lg text-sm text-ink-2 hover:text-ink hover:bg-paper-3 transition-colors"
+          >
+            <Store className="w-[18px] h-[18px] shrink-0 text-muted" aria-hidden="true" />
+            <span>Seguir comprando</span>
+          </a>
+        )}
+      </nav>
 
-      {/* Selector de vista: solo para administradores (previsualizar la vista de Cliente) */}
+      {/* Selector de vista: solo para administradores (previsualizar la vista de Empleado o de Cliente) */}
       {esAdmin && (
-        <div className="pt-4 border-t border-slate-100">
-          <p className="px-1 pb-2 text-[11px] text-slate-400">Ver el panel como</p>
-          <div className="bg-slate-100/80 p-1 rounded-xl flex items-center" role="group" aria-label="Ver el panel como">
+        <div className="shrink-0 px-4 py-4 border-t border-rule">
+          <p className="pb-2 text-xs text-muted" aria-hidden="true">Ver el panel como</p>
+          <div className="bg-paper-3 p-1 rounded-lg flex items-center gap-1" role="group" aria-label="Ver el panel como">
             {VISTAS.map((vista) => (
               <button
                 key={vista}
                 type="button"
                 onClick={() => cambiarRol(vista)}
                 aria-pressed={rolActivo === vista}
-                className={`flex-1 py-1.5 text-xs font-medium rounded-lg transition-colors text-center cursor-pointer ${
-                  rolActivo === vista ? 'bg-white text-slate-800 shadow-xs font-semibold' : 'text-slate-500 hover:text-slate-700'
+                className={`flex-1 min-h-8 text-xs rounded-md transition-colors text-center cursor-pointer ${
+                  rolActivo === vista ? 'bg-paper text-ink font-medium shadow-card' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 {vista}

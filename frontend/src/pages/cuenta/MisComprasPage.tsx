@@ -44,38 +44,38 @@ const DetalleCompra: React.FC<{ id: number | null; onCerrar: () => void }> = ({ 
   return (
     <Modal isOpen={id !== null} onClose={onCerrar} title={compra ? `Pedido ${compra.folio}` : 'Detalle'} subtitle={compra ? fecha(compra.fecha) : undefined} maxWidth="xl">
       <Alert message={error} />
-      {!compra && !error && <div className="h-40 animate-pulse bg-slate-50 rounded-xl" />}
+      {!compra && !error && <div className="h-40 animate-pulse bg-paper-2 rounded-xl" />}
       {compra && (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center gap-3 justify-between">
             <EstadoCompra estado={compra.estado} />
-            <p className="text-sm text-slate-600">
-              Pago: <span className="font-semibold text-slate-800">{METODO_PAGO[compra.metodoPago] ?? compra.metodoPago}</span>
+            <p className="text-sm text-ink-2">
+              Pago: <span className="font-medium text-ink">{METODO_PAGO[compra.metodoPago] ?? compra.metodoPago}</span>
             </p>
           </div>
 
-          <ul className="divide-y divide-slate-100 border border-slate-100 rounded-xl">
+          <ul className="divide-y divide-rule border border-rule rounded-xl">
             {compra.items.map((item) => (
               <li key={item.productoId} className="flex items-center gap-3 p-3">
                 <ImagenProducto src={item.imagenUrl} alt={item.nombre} className="w-14 h-14 rounded-lg shrink-0" iconClassName="w-6 h-6" />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-800 truncate">{item.nombre}</p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-sm font-medium text-ink truncate">{item.nombre}</p>
+                  <p className="text-xs text-muted">
                     {item.cantidad} × {formatoPrecio.format(item.precioUnitario)}
                   </p>
                 </div>
-                <p className="text-sm font-semibold text-slate-800 tabular-nums">{formatoPrecio.format(item.subtotal)}</p>
+                <p className="text-sm font-medium text-ink tabular-nums">{formatoPrecio.format(item.subtotal)}</p>
               </li>
             ))}
           </ul>
 
           <div className="flex justify-between items-center text-base">
-            <span className="font-semibold text-slate-700">Total</span>
-            <span className="font-bold text-slate-900 tabular-nums">{formatoPrecio.format(compra.total)}</span>
+            <span className="font-medium text-ink-2">Total</span>
+            <span className="font-bold text-ink tabular-nums">{formatoPrecio.format(compra.total)}</span>
           </div>
 
           {pendienteTransferencia && (
-            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+            <div className="p-4 rounded-xl bg-warning-soft border border-warning-edge text-sm text-warning">
               Usa <strong>{compra.folio}</strong> como referencia de la transferencia. Los datos de la cuenta te llegaron por correo
               al hacer el pedido; despachamos cuando confirmemos el pago.
               {info?.whatsapp && (
@@ -85,7 +85,7 @@ const DetalleCompra: React.FC<{ id: number | null; onCerrar: () => void }> = ({ 
                     href={enlaceWhatsapp(info.whatsapp, `Hola, quiero confirmar el pago del pedido ${compra.folio}.`)}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold underline"
+                    className="font-medium underline"
                   >
                     Escríbenos por WhatsApp
                   </a>
@@ -124,8 +124,8 @@ const ListaCompras: React.FC<{
   return (
     <div className="max-w-4xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-900">{titulo}</h1>
-        <p className="text-sm text-slate-500 mt-1">{descripcion}</p>
+        <h1 className="text-2xl font-bold text-ink">{titulo}</h1>
+        <p className="text-sm text-muted mt-1">{descripcion}</p>
       </header>
 
       <Alert message={error} />
@@ -133,16 +133,16 @@ const ListaCompras: React.FC<{
       {!compras && !error && (
         <div className="space-y-3">
           {[0, 1].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-white border border-slate-100 animate-pulse" />
+            <div key={i} className="h-24 rounded-xl bg-paper border border-rule animate-pulse" />
           ))}
         </div>
       )}
 
       {compras && compras.length === 0 && (
-        <div className="bg-white rounded-2xl border border-slate-100 p-10 text-center">
-          <PackageOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" aria-hidden="true" />
-          <p className="text-sm text-slate-600 mb-5">{vacio}</p>
-          <Link to="/" className="inline-flex px-5 py-2.5 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors">
+        <div className="bg-paper rounded-xl border border-rule p-10 text-center">
+          <PackageOpen className="w-10 h-10 text-rule-2 mx-auto mb-3" aria-hidden="true" />
+          <p className="text-sm text-ink-2 mb-5">{vacio}</p>
+          <Link to="/" className="boton">
             Ir a la tienda
           </Link>
         </div>
@@ -151,20 +151,20 @@ const ListaCompras: React.FC<{
       {compras && compras.length > 0 && (
         <ul className="space-y-3">
           {compras.map((c) => (
-            <li key={c.id} className="bg-white rounded-2xl border border-slate-100 shadow-xs p-5 flex flex-wrap items-center gap-4">
-              <Icono className="w-5 h-5 text-slate-400 shrink-0" aria-hidden="true" />
+            <li key={c.id} className="bg-paper rounded-xl border border-rule p-5 flex flex-wrap items-center gap-4">
+              <Icono className="w-5 h-5 text-muted shrink-0" aria-hidden="true" />
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-slate-900">Pedido {c.folio}</p>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="font-medium text-ink">Pedido {c.folio}</p>
+                <p className="text-sm text-muted mt-1">
                   {fecha(c.fecha)}, {unidades(c)} {unidades(c) === 1 ? 'prenda' : 'prendas'}
                 </p>
               </div>
               <EstadoCompra estado={c.estado} />
-              <p className="w-28 text-right font-bold text-slate-900 tabular-nums">{formatoPrecio.format(c.total)}</p>
+              <p className="w-28 text-right font-bold text-ink tabular-nums">{formatoPrecio.format(c.total)}</p>
               <button
                 type="button"
                 onClick={() => setAbierta(c.id)}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-rule text-sm font-medium text-ink-2 hover:bg-paper-2 transition-colors cursor-pointer"
               >
                 Ver detalle
               </button>

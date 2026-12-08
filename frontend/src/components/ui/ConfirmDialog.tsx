@@ -1,5 +1,4 @@
 import React from 'react';
-import { AlertTriangle } from 'lucide-react';
 import { Modal } from './Modal';
 
 interface ConfirmDialogProps {
@@ -25,38 +24,22 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="sm">
-      <div className="flex flex-col items-center text-center p-2">
-        <div
-          className={`w-12 h-12 rounded-full flex items-center justify-center mb-3 ${
-            isDanger ? 'bg-rose-50 text-rose-600' : 'bg-amber-50 text-amber-600'
-          }`}
+      <p className="text-sm text-ink-2">{message}</p>
+      {isDanger && <p className="text-sm text-muted mt-2">Esta acción no se puede deshacer.</p>}
+      <div className="acciones-form mt-5">
+        <button type="button" onClick={onClose} className="boton-sec">
+          {cancelText}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onConfirm();
+            onClose();
+          }}
+          className={isDanger ? 'boton-peligro' : 'boton'}
         >
-          <AlertTriangle className="w-6 h-6" />
-        </div>
-        <p className="text-sm text-slate-600 mb-6">{message}</p>
-        <div className="flex items-center justify-end gap-3 w-full border-t border-slate-100 pt-4">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors"
-          >
-            {cancelText}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              onConfirm();
-              onClose();
-            }}
-            className={`px-4 py-2 rounded-xl text-sm font-medium text-white transition-colors shadow-sm ${
-              isDanger
-                ? 'bg-rose-600 hover:bg-rose-700'
-                : 'bg-marca hover:bg-marca-hover'
-            }`}
-          >
-            {confirmText}
-          </button>
-        </div>
+          {confirmText}
+        </button>
       </div>
     </Modal>
   );

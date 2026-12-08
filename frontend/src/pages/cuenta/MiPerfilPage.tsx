@@ -31,8 +31,8 @@ type ContrasenaForm = z.infer<typeof contrasenaSchema>;
 
 const Exito: React.FC<{ mensaje: string | null }> = ({ mensaje }) =>
   mensaje ? (
-    <div role="status" className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200/60 flex items-start gap-2.5 text-xs text-emerald-800">
-      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" aria-hidden="true" />
+    <div role="status" className="mb-4 p-3 rounded-xl bg-success-soft border border-success-edge flex items-start gap-2.5 text-xs text-success">
+      <CheckCircle2 className="w-4 h-4 shrink-0 text-success mt-0.5" aria-hidden="true" />
       <span>{mensaje}</span>
     </div>
   ) : null;
@@ -111,30 +111,30 @@ export const MiPerfilPage: React.FC = () => {
   return (
     <div className="max-w-3xl space-y-6">
       <header>
-        <h1 className="text-2xl font-bold text-slate-900">Mi perfil</h1>
-        <p className="text-sm text-slate-500 mt-1">Tus datos de contacto y de entrega, y tu contraseña.</p>
+        <h1 className="text-2xl font-bold text-ink">Mi perfil</h1>
+        <p className="text-sm text-muted mt-1">Tus datos de contacto y de entrega, y tu contraseña.</p>
       </header>
 
       <Alert message={errorCarga} />
 
-      {!perfil && !errorCarga && <div className="h-48 rounded-2xl bg-white border border-slate-100 animate-pulse" />}
+      {!perfil && !errorCarga && <div className="h-48 rounded-xl bg-paper border border-rule animate-pulse" />}
 
       {perfil && (
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-xs p-6" aria-labelledby="titulo-datos">
+        <section className="bg-paper rounded-xl border border-rule p-6" aria-labelledby="titulo-datos">
           <div className="flex items-center gap-3 mb-5">
-            <UserRound className="w-5 h-5 text-slate-500" aria-hidden="true" />
-            <h2 id="titulo-datos" className="text-base font-bold text-slate-900">Datos personales</h2>
+            <UserRound className="w-5 h-5 text-muted" aria-hidden="true" />
+            <h2 id="titulo-datos" className="text-base font-bold text-ink">Datos personales</h2>
           </div>
 
           <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6 text-sm">
             <div>
-              <dt className="text-xs text-slate-500">Correo (con el que inicias sesión)</dt>
-              <dd className="font-medium text-slate-800 break-all">{perfil.usuario.email}</dd>
+              <dt className="text-xs text-muted">Correo (con el que inicias sesión)</dt>
+              <dd className="font-medium text-ink break-all">{perfil.usuario.email}</dd>
             </div>
             {perfil.cliente && (
               <div>
-                <dt className="text-xs text-slate-500">Documento</dt>
-                <dd className="font-medium text-slate-800">
+                <dt className="text-xs text-muted">Documento</dt>
+                <dd className="font-medium text-ink">
                   {perfil.cliente.tipo_documento} {perfil.cliente.numero_documento}
                 </dd>
               </div>
@@ -165,21 +165,21 @@ export const MiPerfilPage: React.FC = () => {
                   <input id="departamento" autoComplete="address-level1" {...formPerfil.register('departamento')} className={claseCampo(!!ep.departamento)} />
                 </Campo>
               </div>
-              <p className="text-xs text-slate-500 mt-4">
+              <p className="text-xs text-muted mt-4">
                 Los campos con <span aria-hidden="true">*</span> son obligatorios. Para cambiar tu correo o documento, escríbenos.
               </p>
               <div className="flex justify-end mt-5">
                 <button
                   type="submit"
                   disabled={formPerfil.formState.isSubmitting}
-                  className="px-5 py-2.5 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+                  className="boton"
                 >
                   {formPerfil.formState.isSubmitting ? 'Guardando…' : 'Guardar cambios'}
                 </button>
               </div>
             </form>
           ) : (
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-muted">
               Tu cuenta es del equipo de la tienda: tus datos los gestiona el administrador.
             </p>
           )}
@@ -187,10 +187,10 @@ export const MiPerfilPage: React.FC = () => {
       )}
 
       {perfil && (
-        <section className="bg-white rounded-2xl border border-slate-100 shadow-xs p-6" aria-labelledby="titulo-clave">
+        <section className="bg-paper rounded-xl border border-rule p-6" aria-labelledby="titulo-clave">
           <div className="flex items-center gap-3 mb-5">
-            <KeyRound className="w-5 h-5 text-slate-500" aria-hidden="true" />
-            <h2 id="titulo-clave" className="text-base font-bold text-slate-900">Cambiar contraseña</h2>
+            <KeyRound className="w-5 h-5 text-muted" aria-hidden="true" />
+            <h2 id="titulo-clave" className="text-base font-bold text-ink">Cambiar contraseña</h2>
           </div>
           <form onSubmit={formClave.handleSubmit(cambiarClave)} noValidate>
             <Exito mensaje={okClave} />
@@ -210,7 +210,7 @@ export const MiPerfilPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={formClave.formState.isSubmitting}
-                className="px-5 py-2.5 rounded-xl bg-marca hover:bg-marca-hover text-white text-sm font-semibold transition-colors disabled:opacity-60 cursor-pointer"
+                className="boton"
               >
                 {formClave.formState.isSubmitting ? 'Cambiando…' : 'Cambiar contraseña'}
               </button>

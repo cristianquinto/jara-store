@@ -11,19 +11,19 @@ import { apiMessage } from '../../utils/http';
 import { Campo, claseCampo } from './componentes';
 
 const Marco: React.FC<{ titulo: string; subtitulo: string; children: React.ReactNode }> = ({ titulo, subtitulo, children }) => (
-  <main className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 px-4">
+  <main className="min-h-screen bg-paper-2 flex flex-col justify-center py-12 px-4">
     <div className="mx-auto w-full max-w-md text-center">
       <Link to="/" className="inline-block mb-4" aria-label="The Strip Store, volver a la tienda">
         <Logo variante="oscuro" className="w-24 h-24 mx-auto" />
       </Link>
-      <h1 className="text-2xl font-bold text-slate-900">{titulo}</h1>
-      <p className="mt-1 text-sm text-slate-500">{subtitulo}</p>
+      <h1 className="text-2xl font-bold text-ink">{titulo}</h1>
+      <p className="mt-1 text-sm text-muted">{subtitulo}</p>
     </div>
-    <div className="mt-8 mx-auto w-full max-w-md bg-white py-8 px-6 sm:px-10 shadow-xl shadow-slate-200/50 rounded-2xl border border-slate-100">
+    <div className="mt-8 mx-auto w-full max-w-md bg-paper py-8 px-6 sm:px-10 shadow-overlay rounded-xl border border-rule">
       {children}
     </div>
     <p className="mt-6 text-center text-sm">
-      <Link to="/login" className="text-slate-600 hover:text-slate-900 underline-offset-4 hover:underline">
+      <Link to="/login" className="text-ink-2 hover:text-ink underline-offset-4 hover:underline">
         Volver a iniciar sesión
       </Link>
     </p>
@@ -32,14 +32,14 @@ const Marco: React.FC<{ titulo: string; subtitulo: string; children: React.React
 
 const Listo: React.FC<{ mensaje: string; children?: React.ReactNode }> = ({ mensaje, children }) => (
   <div role="status" className="text-center">
-    <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-3" aria-hidden="true" />
-    <p className="text-sm text-slate-700">{mensaje}</p>
+    <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-3" aria-hidden="true" />
+    <p className="text-sm text-ink-2">{mensaje}</p>
     {children}
   </div>
 );
 
 const botonPrincipal =
-  'w-full py-3 px-4 rounded-xl text-sm font-semibold text-white bg-marca hover:bg-marca-hover transition-colors disabled:opacity-60 cursor-pointer';
+  'boton w-full';
 
 const solicitarSchema = z.object({ email: z.string().trim().email('Escribe un correo válido') });
 
@@ -129,7 +129,7 @@ export const RestablecerPage: React.FC = () => {
           <Alert message={error} />
           {error && (
             <p className="text-sm -mt-2">
-              <Link to="/recuperar" className="font-semibold text-slate-800 underline underline-offset-4">
+              <Link to="/recuperar" className="font-medium text-ink underline underline-offset-4">
                 Pedir un enlace nuevo
               </Link>
             </p>

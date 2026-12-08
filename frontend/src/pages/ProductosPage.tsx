@@ -145,19 +145,19 @@ export const ProductosPage: React.FC = () => {
     {
       key: 'id',
       header: 'ID',
-      render: (p) => <span className="font-mono text-xs text-slate-400">#{p.id}</span>,
+      render: (p) => <span className="font-mono text-xs text-muted">#{p.id}</span>,
     },
     {
       key: 'nombreProducto',
       header: 'Producto',
       render: (p) => (
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-neutral-100 text-marca flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-paper-3 text-marca flex items-center justify-center font-bold text-xs shrink-0">
             <Package className="w-4 h-4" />
           </div>
           <div>
-            <p className="font-semibold text-slate-800 text-sm">{p.nombreProducto}</p>
-            <p className="text-xs text-slate-400 font-mono">{p.referencia}</p>
+            <p className="font-medium text-ink text-sm">{p.nombreProducto}</p>
+            <p className="text-xs text-muted font-mono">{p.referencia}</p>
           </div>
         </div>
       ),
@@ -168,8 +168,8 @@ export const ProductosPage: React.FC = () => {
       render: (p) => {
         const cat = p.categorias || categorias.find((c) => c.id === p.categoriaId);
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium">
-            <Tag className="w-3 h-3 text-slate-400" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-paper-3 text-ink-2 text-xs font-medium">
+            <Tag className="w-3 h-3 text-muted" />
             {cat?.nombre || 'General'}
           </span>
         );
@@ -179,19 +179,19 @@ export const ProductosPage: React.FC = () => {
       key: 'precio',
       header: 'Precio',
       render: (p) => (
-        <span className="font-semibold text-slate-900">${Number(p.precio).toFixed(2)}</span>
+        <span className="font-medium text-ink">${Number(p.precio).toFixed(2)}</span>
       ),
     },
     {
       key: 'stock',
-      header: 'Stock Actual',
+      header: 'Stock actual',
       render: (p) => (
         <span
-          className={`font-semibold ${
-            p.stock <= 2 ? 'text-amber-600 flex items-center gap-1' : 'text-slate-700'
+          className={`font-medium ${
+            p.stock <= 2 ? 'text-warning flex items-center gap-1' : 'text-ink-2'
           }`}
         >
-          {p.stock <= 2 && <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}
+          {p.stock <= 2 && <AlertTriangle className="w-3.5 h-3.5 text-warning" />}
           {p.stock} unidades
         </span>
       ),
@@ -206,10 +206,10 @@ export const ProductosPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-ink">
           Catálogo de Productos
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-sm text-muted mt-1">
           Registro maestro de artículos, referencias comerciales y niveles de stock
         </p>
       </div>
@@ -239,44 +239,47 @@ export const ProductosPage: React.FC = () => {
           <Alert message={formError} />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-nombreProducto" className="etiqueta">
                 Nombre del Producto
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="text"
                 {...register('nombreProducto')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-nombreProducto"
+                className="campo"
                 placeholder="Ej. dcas"
               />
               {errors.nombreProducto && (
-                <p className="text-xs text-rose-500 mt-1">{errors.nombreProducto.message}</p>
+                <p className="campo-error">{errors.nombreProducto.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-referencia" className="etiqueta">
                 Referencia / SKU
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="text"
                 {...register('referencia')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-referencia"
+                className="campo"
                 placeholder="REF-001"
               />
               {errors.referencia && (
-                <p className="text-xs text-rose-500 mt-1">{errors.referencia.message}</p>
+                <p className="campo-error">{errors.referencia.message}</p>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-categoriaId" className="etiqueta">
                 Categoría
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('categoriaId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-categoriaId"
+                className="campo"
               >
                 {categorias.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -285,48 +288,51 @@ export const ProductosPage: React.FC = () => {
                 ))}
               </select>
               {errors.categoriaId && (
-                <p className="text-xs text-rose-500 mt-1">{errors.categoriaId.message}</p>
+                <p className="campo-error">{errors.categoriaId.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-precio" className="etiqueta">
                 Precio de Venta ($)
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="number"
                 step="0.01"
                 {...register('precio')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-precio"
+                className="campo"
               />
               {errors.precio && (
-                <p className="text-xs text-rose-500 mt-1">{errors.precio.message}</p>
+                <p className="campo-error">{errors.precio.message}</p>
               )}
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-stock" className="etiqueta">
                 Stock Inicial
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="number"
                 {...register('stock')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-stock"
+                className="campo"
               />
               {errors.stock && (
-                <p className="text-xs text-rose-500 mt-1">{errors.stock.message}</p>
+                <p className="campo-error">{errors.stock.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-estado" className="etiqueta">
                 Estado
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-estado"
+                className="campo"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -335,43 +341,45 @@ export const ProductosPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-descripcion" className="etiqueta">
               Descripción Opcional
             </label>
             <textarea
               rows={2}
               {...register('descripcion')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-descripcion"
+              className="campo"
               placeholder="Características y detalles técnicos..."
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-imagenUrl" className="etiqueta">
               URL de la imagen (se muestra en la tienda)
             </label>
             <input
               type="url"
               {...register('imagenUrl')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-marca/20 focus:border-marca focus:outline-none"
+              id="f-imagenUrl"
+              className="campo"
               placeholder="https://..."
             />
             {errors.imagenUrl && (
-              <p className="text-xs text-rose-500 mt-1">{errors.imagenUrl.message}</p>
+              <p className="campo-error">{errors.imagenUrl.message}</p>
             )}
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="acciones-form">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="boton-sec"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-marca hover:bg-marca-hover rounded-xl shadow-xs cursor-pointer"
+              className="boton"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Producto'}
             </button>
@@ -388,33 +396,33 @@ export const ProductosPage: React.FC = () => {
           subtitle={viewingItem.nombreProducto}
         >
           <div className="space-y-4 text-sm">
-            <div className="bg-slate-50 p-4 rounded-xl space-y-2 border border-slate-100">
+            <div className="bg-paper-2 p-4 rounded-xl space-y-2 border border-rule">
               <div className="flex justify-between">
-                <span className="text-slate-500">Nombre:</span>
-                <span className="font-semibold text-slate-800">{viewingItem.nombreProducto}</span>
+                <span className="text-muted">Nombre:</span>
+                <span className="font-medium text-ink">{viewingItem.nombreProducto}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Referencia:</span>
-                <span className="font-mono text-slate-700">{viewingItem.referencia}</span>
+                <span className="text-muted">Referencia:</span>
+                <span className="font-mono text-ink-2">{viewingItem.referencia}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Precio de Venta:</span>
-                <span className="font-bold text-slate-900">
+                <span className="text-muted">Precio de Venta:</span>
+                <span className="font-bold text-ink">
                   ${Number(viewingItem.precio).toFixed(2)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Stock Actual:</span>
-                <span className="font-semibold text-slate-800">{viewingItem.stock} u.</span>
+                <span className="text-muted">Stock Actual:</span>
+                <span className="font-medium text-ink">{viewingItem.stock} u.</span>
               </div>
               {viewingItem.descripcion && (
-                <div className="border-t border-slate-200/60 pt-2">
-                  <span className="text-slate-500 block text-xs mb-1">Descripción:</span>
-                  <p className="text-xs text-slate-700">{viewingItem.descripcion}</p>
+                <div className="border-t border-rule pt-2">
+                  <span className="text-muted block text-xs mb-1">Descripción:</span>
+                  <p className="text-xs text-ink-2">{viewingItem.descripcion}</p>
                 </div>
               )}
               <div className="flex justify-between pt-1">
-                <span className="text-slate-500">Estado:</span>
+                <span className="text-muted">Estado:</span>
                 <Badge status={viewingItem.estado} />
               </div>
             </div>
@@ -422,7 +430,7 @@ export const ProductosPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingItem(null)}
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200 cursor-pointer"
+                className="boton-sec"
               >
                 Cerrar
               </button>

@@ -24,18 +24,18 @@ export const ProductCard: React.FC<{ producto: ProductoTienda }> = ({ producto }
   const etiqueta = agotado ? 'Agotado' : pocasUnidades ? `¡Últimas ${producto.stock}!` : producto.etiqueta;
 
   return (
-    <article className="group flex flex-col bg-white rounded-2xl border border-stone-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-300 overflow-hidden">
+    <article className="flex flex-col bg-paper rounded-xl border border-rule hover:border-rule-2 transition-colors overflow-hidden">
       {/* Imagen arriba */}
-      <div className="relative aspect-[4/5] overflow-hidden bg-stone-100">
+      <div className="relative aspect-[4/5] overflow-hidden bg-paper-3">
         <ImagenProducto
           src={producto.imagen}
           alt={producto.nombre}
-          className="w-full h-full transition-transform duration-500 group-hover:scale-105"
+          className="w-full h-full"
         />
         {etiqueta && (
           <span
-            className={`absolute top-3 left-3 px-2.5 py-1 rounded-full backdrop-blur text-[11px] font-semibold shadow-sm ${
-              agotado ? 'bg-slate-900/85 text-white' : pocasUnidades ? 'bg-amber-100/95 text-amber-800' : 'bg-white/90 text-slate-800'
+            className={`absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-medium ${
+              agotado ? 'bg-scrim text-accent-ink' : pocasUnidades ? 'bg-warning-soft text-warning' : 'bg-paper text-ink'
             }`}
           >
             {etiqueta}
@@ -45,11 +45,11 @@ export const ProductCard: React.FC<{ producto: ProductoTienda }> = ({ producto }
 
       <div className="flex flex-col flex-1 p-5">
         {/* Nombre debajo */}
-        <span className="text-xs font-medium uppercase tracking-wider text-stone-400">{producto.categoria}</span>
-        <h3 className="mt-1 text-base font-semibold text-slate-900 leading-snug">{producto.nombre}</h3>
+        <h3 className="text-base font-medium text-ink leading-snug">{producto.nombre}</h3>
+        <p className="mt-0.5 text-sm text-muted">{producto.categoria}</p>
 
         {/* Precio destacado */}
-        <p className="mt-3 text-2xl font-extrabold text-slate-900 tracking-tight">{formatoPrecio.format(producto.precio)}</p>
+        <p className="num mt-3 text-2xl font-bold text-ink">{formatoPrecio.format(producto.precio)}</p>
 
         {/* Botón de comprar al final */}
         <div className="mt-auto pt-5">
@@ -57,24 +57,20 @@ export const ProductCard: React.FC<{ producto: ProductoTienda }> = ({ producto }
             type="button"
             onClick={handleComprar}
             disabled={agotado}
-            className={`w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold text-white shadow-sm transition-all active:scale-[0.98] disabled:bg-stone-300 disabled:shadow-none disabled:cursor-not-allowed ${
-              estado === 'agregado'
-                ? 'bg-emerald-600'
-                : estado === 'sin-stock'
-                  ? 'bg-amber-600'
-                  : 'bg-marca hover:bg-marca-hover hover:shadow-md'
+            className={`boton w-full min-h-11 ${
+              estado === 'agregado' ? 'bg-success hover:bg-success' : estado === 'sin-stock' ? 'bg-warning hover:bg-warning' : ''
             }`}
           >
             {estado === 'agregado' ? (
               <>
-                <Check className="w-4 h-4" />
-                <span>Agregado al carrito</span>
+                <Check className="w-4 h-4" aria-hidden="true" />
+                <span role="status">Agregado al carrito</span>
               </>
             ) : estado === 'sin-stock' ? (
               <span>No hay más unidades</span>
             ) : (
               <>
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
                 <span>{agotado ? 'Agotado' : 'Comprar'}</span>
               </>
             )}
