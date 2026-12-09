@@ -1,3 +1,4 @@
+import { obtenerVendedoresService } from "../services/empleadosService";
 import { Request, Response } from "express";
 import {
   obtenerVentasService,
@@ -5,6 +6,7 @@ import {
   crearVentaService,
   actualizarVentaService,
   eliminarVentaService,
+  VentaError,
 } from "../services/ventasService";
 import { ventaSchema, actualizarVentaSchema } from "../validations/ventasValidation";
 
@@ -71,6 +73,9 @@ export const actualizarVenta = async (req: Request, res: Response) => {
     res.status(200).json(venta);
   } catch (error: any) {
     console.error(error);
+    if (error instanceof VentaError) {
+      return res.status(error.status).json({ mensaje: error.message });
+    }
     if (error.code === "P2025") {
       return res.status(404).json({ mensaje: "Venta no encontrada" });
     }
@@ -95,9 +100,21 @@ export const eliminarVenta = async (req: Request, res: Response) => {
     });
   } catch (error: any) {
     console.error(error);
+    if (error instanceof VentaError) {
+      return res.status(error.status).json({ mensaje: error.message });
+    }
     if (error.code === "P2025") {
       return res.status(404).json({ mensaje: "Venta no encontrada" });
     }
     res.status(500).json({ mensaje: "Error al eliminar la venta" });
+  }
+};
+
+export const getVendedores = async (_req: Request, res: Response) => {
+  try {
+    res.json(await obtenerVendedoresService());
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error al obtener los vendedores" });
   }
 };

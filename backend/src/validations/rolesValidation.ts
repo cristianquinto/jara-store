@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parcialSinDefaults } from "./parcial";
 
 export const rolSchema = z.object({
   nombre: z.string().min(2, "El nombre del rol debe tener al menos 2 caracteres").max(30, "Máximo 30 caracteres"),
@@ -6,7 +7,7 @@ export const rolSchema = z.object({
   estado: z.string().max(20).optional().default("activo"),
 });
 
-export const actualizarRolSchema = rolSchema.partial();
+export const actualizarRolSchema = parcialSinDefaults(rolSchema);
 
 export type CrearRolDTO = z.infer<typeof rolSchema>;
 export type ActualizarRolDTO = z.infer<typeof actualizarRolSchema>;

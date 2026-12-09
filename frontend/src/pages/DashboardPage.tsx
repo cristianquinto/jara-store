@@ -1,24 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ShoppingCart,
-  TrendingUp,
-  TrendingDown,
-  DollarSign,
-  Package,
-  AlertTriangle,
-  Users,
-  Clock,
-  RotateCw,
-} from 'lucide-react';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from 'recharts';
+import { RotateCw } from 'lucide-react';
+import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 import { dashboardService } from '../services/dashboardService';
 import {
   DashboardKPIs,
@@ -26,8 +8,10 @@ import {
   TopProductoItem,
   VentaReciente,
 } from '../types';
+import { colorSerie, colorReticula, colorEje } from '../config/coloresGraficos';
+import { Cifras } from '../components/ui/Cifras';
 import { Badge } from '../components/ui/Badge';
-import { money, toNumber, formatDate } from '../utils/format';
+import { money, formatDate } from '../utils/format';
 
 export const DashboardPage: React.FC = () => {
   const [kpis, setKpis] = useState<DashboardKPIs | null>(null);
@@ -36,339 +20,208 @@ export const DashboardPage: React.FC = () => {
   const [ventasRecientes, setVentasRecientes] = useState<VentaReciente[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [kpisData, chart, top, recent] = await Promise.all([
-        dashboardService.getKPIs(),
-        dashboardService.getMonthlyChartData(),
-        dashboardService.getTopProductos(),
-        dashboardService.getRecentSales(),
-      ]);
-
-      setKpis(kpisData);
-      setChartData(chart);
-      setTopProductos(top);
-      setVentasRecientes(recent);
-    } catch (e) {
-      console.error('Error cargando métricas de dashboard:', e);
-    } finally {
-      setLoading(false);
-    }
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => {
+    setLoading(true);
+    setRecarga((n) => n + 1);
   };
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [kpisData, chart, top, recent] = await Promise.all([
+          dashboardService.getKPIs(),
+          dashboardService.getMonthlyChartData(),
+          dashboardService.getTopProductos(),
+          dashboardService.getRecentSales(),
+        ]);
+        if (!vigente) return;
+
+        setKpis(kpisData);
+        setChartData(chart);
+        setTopProductos(top);
+        setVentasRecientes(recent);
+      } catch (e) {
+        console.error('Error cargando métricas de dashboard:', e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
+
+  const serie = colorSerie();
+  const sinDatos = !loading && chartData.every((m) => !m.ingresos && !m.egresos);
 
   return (
-    <div className="space-y-6 pb-12 font-sans">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="space-y-10 pb-12">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">
-            Dashboard
-          </h1>
-          <p className="text-sm text-slate-500 mt-0.5">Resumen general del negocio</p>
+          <h1 className="text-2xl font-bold text-ink">Dashboard</h1>
+          <p className="text-sm text-muted mt-1">Resumen general del negocio</p>
         </div>
-        <button
-          onClick={loadData}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-600 hover:bg-slate-50 transition-colors shadow-2xs self-start sm:self-auto cursor-pointer"
-        >
-          <RotateCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-[#0D786A]' : ''}`} />
-          <span>Actualizar</span>
+        <button type="button" onClick={loadData} disabled={loading} className="boton-sec self-start sm:self-auto">
+          <RotateCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+          <span>{loading ? 'Actualizando…' : 'Actualizar'}</span>
         </button>
       </div>
 
-      {/* Row 1: Primary 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Ventas del Mes */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-medium text-slate-500">Ventas del Mes</span>
-            <div className="w-10 h-10 rounded-xl bg-teal-50/80 text-[#0D786A] flex items-center justify-center">
-              <ShoppingCart className="w-5 h-5 stroke-[1.8]" />
-            </div>
+      {/* Cifras del mes y del negocio */}
+      <div className="space-y-6">
+        <Cifras
+          cifras={[
+            {
+              etiqueta: 'Ventas del mes',
+              valor: money(kpis?.ventasDelMes ?? 0),
+              detalle: `${kpis?.ventasTransacciones ?? 0} ${kpis?.ventasTransacciones === 1 ? 'transacción' : 'transacciones'}`,
+            },
+            { etiqueta: 'Ingresos del mes', valor: money(kpis?.ingresosDelMes ?? 0), detalle: 'Entradas' },
+            { etiqueta: 'Egresos del mes', valor: money(kpis?.egresosDelMes ?? 0), detalle: 'Salidas' },
+            {
+              etiqueta: 'Ganancia neta',
+              valor: money(kpis?.gananciaNeta ?? 0),
+              detalle: 'Utilidad',
+              tono: (kpis?.gananciaNeta ?? 0) < 0 ? 'error' : 'normal',
+            },
+          ]}
+        />
+        <Cifras
+          tamano="normal"
+          cifras={[
+            { etiqueta: 'Productos', valor: kpis?.totalProductos ?? 0 },
+            {
+              etiqueta: 'Stock bajo',
+              valor: kpis?.stockBajo ?? 0,
+              tono: (kpis?.stockBajo ?? 0) > 0 ? 'error' : 'normal',
+            },
+            { etiqueta: 'Empleados activos', valor: kpis?.empleadosActivos ?? 0 },
+            { etiqueta: 'Por cobrar', valor: money(kpis?.porCobrar ?? 0) },
+          ]}
+        />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-10">
+        {/* Ingresos y egresos de los últimos seis meses */}
+        <section className="lg:col-span-2 min-w-0">
+          <div className="flex flex-wrap items-baseline justify-between gap-3 pb-3 border-b border-ink">
+            <h2 className="text-lg font-bold text-ink">Ingresos vs egresos (6 meses)</h2>
+            <ul className="flex items-center gap-5 text-sm text-ink-2" aria-label="Leyenda">
+              <li className="flex items-center gap-2">
+                <span className="w-4 h-0.5" style={{ backgroundColor: serie.ingresos }} aria-hidden="true" />
+                Ingresos
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-4 h-0.5" style={{ backgroundColor: serie.egresos }} aria-hidden="true" />
+                Egresos
+              </li>
+            </ul>
           </div>
-          <div className="mt-3">
-            <span className="text-2xl font-bold text-slate-900">
-              ${kpis ? kpis.ventasDelMes.toFixed(2) : '0.00'}
-            </span>
-            <p className="text-xs text-slate-400 mt-0.5">
-              {kpis ? `${kpis.ventasTransacciones} transacciones` : '0 transacciones'}
+
+          {sinDatos ? (
+            <p className="py-10 text-sm text-muted text-center">
+              Todavía no hay ingresos ni egresos registrados en estos meses.
             </p>
-          </div>
-        </div>
-
-        {/* Ingresos del Mes */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-medium text-slate-500">Ingresos del Mes</span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <TrendingUp className="w-5 h-5 stroke-[1.8]" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <span className="text-2xl font-bold text-slate-900">
-              ${kpis ? kpis.ingresosDelMes.toFixed(2) : '0.00'}
-            </span>
-            <p className="text-xs text-slate-400 mt-0.5">Entradas</p>
-          </div>
-        </div>
-
-        {/* Egresos del Mes */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-medium text-slate-500">Egresos del Mes</span>
-            <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
-              <TrendingDown className="w-5 h-5 stroke-[1.8]" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <span className="text-2xl font-bold text-slate-900">
-              ${kpis ? kpis.egresosDelMes.toFixed(2) : '0.00'}
-            </span>
-            <p className="text-xs text-slate-400 mt-0.5">Salidas</p>
-          </div>
-        </div>
-
-        {/* Ganancia Neta */}
-        <div className="bg-white rounded-2xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between hover:shadow-md transition-shadow">
-          <div className="flex items-start justify-between">
-            <span className="text-xs font-medium text-slate-500">Ganancia Neta</span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <DollarSign className="w-5 h-5 stroke-[1.8]" />
-            </div>
-          </div>
-          <div className="mt-3">
-            <span className="text-2xl font-bold text-slate-900">
-              ${kpis ? kpis.gananciaNeta.toFixed(2) : '0.00'}
-            </span>
-            <p className="text-xs text-slate-400 mt-0.5">Utilidad</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Row 2: Secondary Metrics (4 smaller cards) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Productos */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center gap-3.5 hover:shadow-md transition-shadow">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-            <Package className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <div>
-            <span className="text-xs text-slate-500 font-medium block">Productos</span>
-            <span className="text-xl font-bold text-slate-900 block leading-tight">
-              {kpis ? kpis.totalProductos : 0}
-            </span>
-          </div>
-        </div>
-
-        {/* Stock Bajo */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center gap-3.5 hover:shadow-md transition-shadow">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <div>
-            <span className="text-xs text-slate-500 font-medium block">Stock Bajo</span>
-            <span className="text-xl font-bold text-slate-900 block leading-tight">
-              {kpis ? kpis.stockBajo : 0}
-            </span>
-          </div>
-        </div>
-
-        {/* Empleados Activos */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center gap-3.5 hover:shadow-md transition-shadow">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-            <Users className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <div>
-            <span className="text-xs text-slate-500 font-medium block">Empleados Activos</span>
-            <span className="text-xl font-bold text-slate-900 block leading-tight">
-              {kpis ? kpis.empleadosActivos : 0}
-            </span>
-          </div>
-        </div>
-
-        {/* Por Cobrar */}
-        <div className="bg-white rounded-2xl p-4 border border-slate-100 shadow-xs flex items-center gap-3.5 hover:shadow-md transition-shadow">
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 stroke-[1.8]" />
-          </div>
-          <div>
-            <span className="text-xs text-slate-500 font-medium block">Por Cobrar</span>
-            <span className="text-xl font-bold text-slate-900 block leading-tight">
-              ${kpis ? kpis.porCobrar.toFixed(2) : '0.00'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Row 3: Chart & Top Productos */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Chart (2 cols) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl p-5 md:p-6 border border-slate-100 shadow-xs flex flex-col justify-between">
-          <div className="mb-4">
-            <h3 className="font-bold text-slate-800 text-base">
-              Ingresos vs Egresos (6 meses)
-            </h3>
-          </div>
-
-          <div className="w-full h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={chartData}
-                margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
-              >
-                <defs>
-                  <linearGradient id="ingresosGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0D786A" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0D786A" stopOpacity={0.0} />
-                  </linearGradient>
-                  <linearGradient id="egresosGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis
-                  dataKey="mesCorto"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94a3b8', fontSize: 12 }}
-                />
-                <YAxis
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fill: '#94a3b8', fontSize: 12 }}
-                  domain={[0, 'auto']}
-                />
-                <Tooltip
-                  content={({ active, payload, label }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="bg-slate-900 text-white text-xs p-2.5 rounded-xl shadow-lg border border-slate-800 space-y-1">
-                          <p className="font-semibold text-slate-300">{label}</p>
-                          <p className="text-emerald-400">
-                            Ingresos: ${Number(payload[0]?.value || 0).toFixed(2)}
-                          </p>
-                          <p className="text-rose-400">
-                            Egresos: ${Number(payload[1]?.value || 0).toFixed(2)}
-                          </p>
+          ) : (
+            <div className="w-full h-64 pt-4" role="img" aria-label="Gráfico de ingresos y egresos por mes">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke={colorReticula()} />
+                  <XAxis dataKey="mesCorto" axisLine={false} tickLine={false} tick={{ fill: colorEje(), fontSize: 12 }} />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    width={56}
+                    tick={{ fill: colorEje(), fontSize: 12 }}
+                    domain={[0, 'auto']}
+                  />
+                  <Tooltip
+                    cursor={{ stroke: colorReticula() }}
+                    content={({ active, payload, label }) =>
+                      active && payload && payload.length ? (
+                        <div className="bg-paper text-ink text-xs p-3 rounded-lg border border-rule shadow-overlay space-y-1">
+                          <p className="font-medium">{label}</p>
+                          <p className="num">Ingresos: {money(payload[0]?.value)}</p>
+                          <p className="num">Egresos: {money(payload[1]?.value)}</p>
                         </div>
-                      );
+                      ) : null
                     }
-                    return null;
-                  }}
-                />
-                <Area
-                  type="monotone"
-                  dataKey="ingresos"
-                  stroke="#0D786A"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#ingresosGrad)"
-                />
-                <Area
-                  type="monotone"
-                  dataKey="egresos"
-                  stroke="#f43f5e"
-                  strokeWidth={2.5}
-                  fillOpacity={1}
-                  fill="url(#egresosGrad)"
-                />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-
-          {/* Chart Legend */}
-          <div className="flex items-center gap-6 mt-4 pt-3 border-t border-slate-50 text-xs font-medium">
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-[#0D786A]" />
-              <span className="text-slate-600">Ingresos</span>
+                  />
+                  <Line type="monotone" dataKey="ingresos" name="Ingresos" stroke={serie.ingresos} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                  <Line type="monotone" dataKey="egresos" name="Egresos" stroke={serie.egresos} strokeWidth={2} dot={false} activeDot={{ r: 4 }} />
+                </LineChart>
+              </ResponsiveContainer>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="w-3 h-3 rounded-full bg-rose-500" />
-              <span className="text-slate-600">Egresos</span>
-            </div>
-          </div>
-        </div>
+          )}
+        </section>
 
-        {/* Right Top Productos (1 col) */}
-        <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-100 shadow-xs flex flex-col justify-between">
-          <div>
-            <h3 className="font-bold text-slate-800 text-base mb-4">Top Productos</h3>
-            <div className="space-y-3">
-              {topProductos.length === 0 && (
-                <p className="text-xs text-slate-400 py-6 text-center">Aún no hay productos vendidos</p>
-              )}
+        {/* Productos más vendidos */}
+        <section className="min-w-0">
+          <div className="pb-3 border-b border-ink">
+            <h2 className="text-lg font-bold text-ink">Top productos</h2>
+          </div>
+          {topProductos.length === 0 ? (
+            <p className="py-10 text-sm text-muted text-center">Aún no hay productos vendidos.</p>
+          ) : (
+            <ol>
               {topProductos.map((item) => (
-                <div
-                  key={item.posicion}
-                  className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50/80 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md bg-teal-50 text-[#0D786A] text-xs font-bold flex items-center justify-center shrink-0">
-                      {item.posicion}
-                    </span>
-                    <div>
-                      <h4 className="text-sm font-semibold text-slate-800 leading-tight">
-                        {item.nombre}
-                      </h4>
-                      <span className="text-xs text-slate-400">
-                        {item.unidades} unidades
-                      </span>
+                <li key={item.posicion} className="flex items-center justify-between gap-3 py-3 border-b border-rule">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span className="num w-5 text-sm font-bold text-muted shrink-0">{item.posicion}</span>
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium text-ink truncate">{item.nombre}</p>
+                      <p className="num text-xs text-muted">{item.unidades} unidades</p>
                     </div>
                   </div>
-                  <span className="text-sm font-bold text-slate-800">
-                    ${item.total.toFixed(2)}
-                  </span>
-                </div>
+                  <span className="num text-sm font-bold text-ink">{money(item.total)}</span>
+                </li>
               ))}
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-slate-100 text-center">
-            <span className="text-xs text-slate-400">
-              Cálculo basado en historial de ventas registradas
-            </span>
-          </div>
-        </div>
+            </ol>
+          )}
+          <p className="pt-3 text-xs text-muted">Cálculo basado en el historial de ventas registradas.</p>
+        </section>
       </div>
 
-      {/* Row 4: Ventas Recientes */}
-      <div className="bg-white rounded-2xl p-5 md:p-6 border border-slate-100 shadow-xs overflow-hidden">
-        <h3 className="font-bold text-slate-800 text-base mb-4">Ventas Recientes</h3>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="text-[11px] font-semibold uppercase text-slate-400 border-b border-slate-100">
-              <tr>
-                <th className="pb-3 px-3 font-semibold">FOLIO</th>
-                <th className="pb-3 px-3 font-semibold">CLIENTE</th>
-                <th className="pb-3 px-3 font-semibold">FECHA</th>
-                <th className="pb-3 px-3 font-semibold text-right">TOTAL</th>
-                <th className="pb-3 px-3 font-semibold text-right">ESTADO</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50 text-slate-700">
-              {ventasRecientes.map((v) => (
-                <tr key={v.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-4 px-3 font-medium text-slate-800">{v.folio}</td>
-                  <td className="py-4 px-3 text-slate-500">{v.clienteNombre}</td>
-                  <td className="py-4 px-3 text-slate-500">{formatDate(v.fecha)}</td>
-                  <td className="py-4 px-3 font-medium text-slate-800 text-right">
-                    {money(v.total)}
-                  </td>
-                  <td className="py-4 px-3 text-right">
-                    <Badge status={v.estado} />
-                  </td>
+      {/* Ventas recientes */}
+      <section className="min-w-0">
+        <div className="pb-3 border-b border-ink">
+          <h2 className="text-lg font-bold text-ink">Ventas recientes</h2>
+        </div>
+        {ventasRecientes.length === 0 ? (
+          <p className="py-10 text-sm text-muted text-center">Todavía no hay ventas registradas.</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-rule">
+                <tr className="text-xs text-muted">
+                  <th scope="col" className="py-3 pr-4 font-medium">Folio</th>
+                  <th scope="col" className="py-3 px-4 font-medium">Cliente</th>
+                  <th scope="col" className="py-3 px-4 font-medium max-sm:hidden">Fecha</th>
+                  <th scope="col" className="py-3 px-4 font-medium text-right">Total</th>
+                  <th scope="col" className="py-3 pl-4 font-medium text-right">Estado</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+              </thead>
+              <tbody className="text-ink-2">
+                {ventasRecientes.map((v) => (
+                  <tr key={v.id} className="border-b border-rule">
+                    <td className="py-3 pr-4 font-medium text-ink whitespace-nowrap">{v.folio}</td>
+                    <td className="py-3 px-4">{v.clienteNombre}</td>
+                    <td className="py-3 px-4 max-sm:hidden whitespace-nowrap">{formatDate(v.fecha)}</td>
+                    <td className="num py-3 px-4 font-medium text-ink text-right whitespace-nowrap">{money(v.total)}</td>
+                    <td className="py-3 pl-4 text-right">
+                      <Badge status={v.estado} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 };

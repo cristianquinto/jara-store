@@ -1,71 +1,85 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, ArrowRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ShoppingBag, UserRound } from 'lucide-react';
 import { useAuth } from '../../context/authContext';
+import { rutaInicio } from '../../utils/roles';
+import { useCart } from '../../context/CartContext';
+import { CartDrawer } from '../tienda/CartDrawer';
+import { Logo, NOMBRE_MARCA } from '../marca/Logo';
+
+const enlaceCls = 'text-inverse-muted hover:text-inverse-ink transition-colors whitespace-nowrap';
 
 export const PublicNavbar: React.FC = () => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, rolActivo } = useAuth();
+  const { totalItems, abrir } = useCart();
 
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-100">
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[#0D786A] flex items-center justify-center shadow-xs">
-            <BookOpen className="w-5 h-5 text-white stroke-[2.2]" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-slate-900 text-lg leading-tight tracking-tight">
-              GesCom
-            </span>
-            <span className="text-[11px] font-normal text-slate-400 leading-tight">
-              Sistema de Gestión
-            </span>
-          </div>
-        </Link>
+    <>
+      <header className="sticky top-0 z-[300] bg-inverse border-b border-inverse-rule text-inverse-ink">
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+          <Link to="/" className="flex items-center gap-3" aria-label={`${NOMBRE_MARCA}, inicio`}>
+            <Logo variante="claro" className="w-14 h-14" />
+            <span className="hidden sm:block font-bold text-lg leading-none whitespace-nowrap">{NOMBRE_MARCA}</span>
+          </Link>
 
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-          <Link to="/" className="hover:text-[#0D786A] transition-colors">
-            Inicio
-          </Link>
-          <a href="#modulos" className="hover:text-[#0D786A] transition-colors">
-            Módulos
-          </a>
-          <Link to="/planes" className="hover:text-[#0D786A] transition-colors">
-            Planes
-          </Link>
-          <Link to="/contacto" className="hover:text-[#0D786A] transition-colors">
-            Contacto
-          </Link>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          {isAuthenticated ? (
-            <Link
-              to="/dashboard"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-all shadow-xs hover:shadow-md"
-            >
-              <span>Ir al Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
+          <nav aria-label="Principal" className="hidden md:flex items-center gap-6 lg:gap-8 text-sm font-medium">
+            <Link to="/" className={enlaceCls}>
+              Inicio
             </Link>
-          ) : (
-            <>
+            <a href="/#coleccion" className={enlaceCls}>
+              Colección
+            </a>
+            <Link to="/como-comprar" className={enlaceCls}>
+              Cómo comprar
+            </Link>
+            <Link to="/contacto" className={enlaceCls}>
+              Contacto
+            </Link>
+          </nav>
+
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={abrir}
+              className="relative w-11 h-11 rounded-full flex items-center justify-center text-accent-ink hover:bg-inverse-2 transition-colors"
+              aria-label={`Abrir carrito (${totalItems} productos)`}
+            >
+              <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+              {totalItems > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-5 h-5 px-1 rounded-full bg-paper text-ink text-xs font-bold flex items-center justify-center tabular-nums ring-2 ring-inverse">
+                  {totalItems > 99 ? '99+' : totalItems}
+                </span>
+              )}
+            </button>
+            <Link
+              to={isAuthenticated ? rutaInicio(rolActivo) : '/login'}
+              className="w-11 h-11 rounded-full flex items-center justify-center text-accent-ink hover:bg-inverse-2 transition-colors"
+              aria-label={isAuthenticated ? 'Mi cuenta' : 'Iniciar sesión'}
+              title={isAuthenticated ? 'Mi cuenta' : 'Iniciar sesión'}
+            >
+              <UserRound className="w-5 h-5" aria-hidden="true" />
+            </Link>
+            {isAuthenticated && rolActivo !== 'Cliente' ? (
               <Link
-                to="/login"
-                className="px-4 py-2 text-sm font-medium text-slate-700 hover:text-[#0D786A] transition-colors"
+                to={rutaInicio(rolActivo)}
+                className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-paper hover:bg-paper-3 text-ink text-sm font-medium transition-colors whitespace-nowrap"
               >
-                Iniciar Sesión
+                <span>Ir al panel</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
+            ) : (
               <a
-                href="/#modulos"
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-all shadow-xs hover:shadow-md"
+                href="/#coleccion"
+                className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-paper hover:bg-paper-3 text-ink text-sm font-medium transition-colors whitespace-nowrap"
               >
-                <span>Explorar Sistema</span>
-                <ArrowRight className="w-4 h-4" />
+                <span>Ver colección</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
-            </>
-          )}
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <CartDrawer />
+    </>
   );
 };

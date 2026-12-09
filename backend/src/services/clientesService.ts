@@ -1,4 +1,6 @@
+import { randomBytes } from "crypto";
 import { prisma } from "../config/prisma";
+import { crearUsuarioService, eliminarUsuarioSiQuedaSuelto } from "./usuariosService";
 import { CrearClienteDTO, ActualizarClienteDTO } from "../validations/clientesValidation";
 
 export const obtenerClientesService = async () => {
@@ -20,7 +22,7 @@ export const obtenerClientesService = async () => {
         },
       },
     },
-    orderBy: { id: "asc" },
+    orderBy: { id: "desc" }, // lo más reciente primero: lo recién creado se ve sin cambiar de página
   });
 };
 
@@ -58,30 +60,29 @@ export const obtenerClientePorDocumentoService = async (numero_documento: string
   });
 };
 
-async function ensureUsuarioVinculado(email: string, nombre: string, rolPreferido: "Cliente" | "Admin") {
+async function ensureUsuarioVinculado(email: string, nombre: string) {
   const existing = await prisma.usuarios.findUnique({ where: { email } });
   if (existing) return existing;
 
-  const roles = await prisma.roles.findMany();
-  const rol =
-    roles.find((r) => r.nombre.toLowerCase() === rolPreferido.toLowerCase()) ||
-    roles[0];
+  // Siempre rol Cliente: nunca se cae a otro rol (antes, sin rol Cliente, tomaba el primero, que era Admin).
+  const rol = await prisma.roles.findFirst({ where: { nombre: { equals: "Cliente", mode: "insensitive" } } });
   if (!rol) {
-    throw new Error("No existen roles en el sistema. Reinicia el backend para crear los roles demo.");
+    throw new Error("No existe el rol Cliente. Reinicia el backend para crear los roles iniciales.");
   }
 
-  const { crearUsuarioService } = await import("./usuariosService");
   return crearUsuarioService({
     nombre: nombre.slice(0, 30),
     email,
-    contrase_a: "gescom123",
+    // Contraseña aleatoria que nadie conoce: para darle acceso al sistema, el Admin
+    // le asigna una contraseña desde el módulo Usuarios. (Antes era "gescom123" para todos.)
+    contrase_a: randomBytes(24).toString("hex"),
     rolId: rol.id,
   });
 }
 
 export const crearClienteService = async (data: CrearClienteDTO) => {
   const email = data.email.trim().toLowerCase();
-  await ensureUsuarioVinculado(email, `${data.nombres} ${data.apellidos}`.trim(), "Cliente");
+  await ensureUsuarioVinculado(email, `${data.nombres} ${data.apellidos}`.trim());
 
   return prisma.clientes.create({
     data: {
@@ -123,8 +124,11 @@ export const actualizarClienteService = async (id: number, data: ActualizarClien
   });
 };
 
-export const eliminarClienteService = async (id: number) => {
-  return prisma.clientes.delete({
-    where: { id },
+// También borra la cuenta de usuario que se creó para este registro, si no la usa nadie más.
+export const eliminarClienteService = async (id: number, idQuienBorra?: number) => {
+  return prisma.$transaction(async (tx) => {
+    const eliminado = await tx.clientes.delete({ where: { id } });
+    await eliminarUsuarioSiQuedaSuelto(tx, eliminado.email, idQuienBorra);
+    return eliminado;
   });
 };

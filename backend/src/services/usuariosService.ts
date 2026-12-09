@@ -21,6 +21,7 @@ export const obtenerUsuariosService = async () => {
     include: {
       roles: true,
     },
+    orderBy: { id: "desc" }, // lo más reciente primero: lo recién creado se ve sin cambiar de página
   });
 };
 
@@ -63,11 +64,29 @@ export const eliminarUsuarioService = async (id: number) => {
   });
 };
 
-export const buscarUsuarioPorEmailService = async (email: string) => {
+// Única consulta que trae el hash: la usa el login para comparar la contraseña.
+export const buscarUsuarioParaLoginService = async (email: string) => {
   return prisma.usuarios.findUnique({
     where: { email },
+    omit: { contrase_a: false },
     include: {
       roles: true,
     },
   });
+};
+type Tx = Parameters<Parameters<typeof prisma.$transaction>[0]>[0];
+
+/**
+ * Borra el usuario de un correo si ya no está ligado a ningún cliente ni empleado.
+ * Se usa al eliminar un cliente o empleado, para que no queden cuentas sueltas.
+ * Nunca borra la cuenta de quien está haciendo la operación.
+ */
+export const eliminarUsuarioSiQuedaSuelto = async (tx: Tx, email: string, idQuienBorra?: number) => {
+  const usuario = await tx.usuarios.findUnique({
+    where: { email },
+    select: { id: true, clientes: { select: { id: true } }, empleados: { select: { id: true } } },
+  });
+  if (!usuario || usuario.clientes || usuario.empleados || usuario.id === idQuienBorra) return false;
+  await tx.usuarios.delete({ where: { id: usuario.id } });
+  return true;
 };

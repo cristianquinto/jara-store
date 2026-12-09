@@ -6,6 +6,7 @@ import {
   crearInventarioService,
   actualizarInventarioService,
   eliminarInventarioService,
+  InventarioError,
 } from "../services/inventariosService";
 import { inventarioSchema, actualizarInventarioSchema } from "../validations/inventariosValidation";
 
@@ -77,6 +78,9 @@ export const actualizarInventario = async (req: Request, res: Response) => {
     const inventario = await actualizarInventarioService(id, resultado.data);
     res.status(200).json(inventario);
   } catch (error: any) {
+    if (error instanceof InventarioError) {
+      return res.status(error.status).json({ mensaje: error.message });
+    }
     console.error(error);
     if (error.code === "P2025") {
       return res.status(404).json({ mensaje: "Registro de inventario no encontrado" });
@@ -101,6 +105,9 @@ export const eliminarInventario = async (req: Request, res: Response) => {
       inventario,
     });
   } catch (error: any) {
+    if (error instanceof InventarioError) {
+      return res.status(error.status).json({ mensaje: error.message });
+    }
     console.error(error);
     if (error.code === "P2025") {
       return res.status(404).json({ mensaje: "Registro de inventario no encontrado" });

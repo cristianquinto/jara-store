@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parcialSinDefaults } from "./parcial";
 
 export const cobranzaSchema = z.object({
   clienteId: z.coerce.number().int().positive("El clienteId debe ser un ID válido"),
@@ -9,7 +10,7 @@ export const cobranzaSchema = z.object({
   estado: z.string().max(20).optional().default("activo"),
 });
 
-export const actualizarCobranzaSchema = cobranzaSchema.partial();
+export const actualizarCobranzaSchema = parcialSinDefaults(cobranzaSchema);
 
 export type CrearCobranzaDTO = z.infer<typeof cobranzaSchema>;
 export type ActualizarCobranzaDTO = z.infer<typeof actualizarCobranzaSchema>;

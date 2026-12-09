@@ -1,14 +1,8 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Bell,
-  LogOut,
-  ExternalLink,
-  User,
-  Shield,
-  Menu,
-} from 'lucide-react';
+import { LogOut, ExternalLink, Menu } from 'lucide-react';
 import { useAuth } from '../../context/authContext';
+import { Logo } from '../marca/Logo';
 
 interface NavbarProps {
   onMobileMenuToggle?: () => void;
@@ -24,69 +18,49 @@ export const Navbar: React.FC<NavbarProps> = ({ onMobileMenuToggle }) => {
   };
 
   return (
-    <header className="h-16 bg-white border-b border-slate-100 sticky top-0 z-30 px-6 flex items-center justify-between">
-      <div className="flex items-center gap-3">
+    <header className="h-14 bg-paper border-b border-rule sticky top-0 z-[300] px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-2 min-w-0">
         {onMobileMenuToggle && (
-          <button
-            onClick={onMobileMenuToggle}
-            className="lg:hidden p-2 text-slate-500 hover:bg-slate-100 rounded-lg cursor-pointer"
-          >
-            <Menu className="w-5 h-5" />
+          <button type="button" onClick={onMobileMenuToggle} aria-label="Abrir menú" className="boton-icono lg:hidden">
+            <Menu className="w-5 h-5" aria-hidden="true" />
           </button>
         )}
-        <div className="hidden sm:flex items-center gap-2 text-xs text-slate-500">
-          <span className="font-medium text-slate-700">Espacio de Trabajo:</span>
-          <span className="bg-slate-100 px-2 py-0.5 rounded-md text-slate-600 font-mono">
-            Producción
-          </span>
-        </div>
+        {/* En pantallas pequeñas el menú lateral está oculto: la marca va aquí */}
+        <Logo variante="oscuro" className="w-8 h-8 lg:hidden" />
       </div>
 
-      <div className="flex items-center gap-4">
-        {/* Enlace rápido a Landing Page pública */}
+      <div className="flex items-center gap-2 sm:gap-4">
+        {/* Enlace rápido a la tienda pública */}
         <Link
           to="/"
-          className="hidden md:inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-[#0D786A] transition-colors"
+          className="hidden md:inline-flex items-center gap-1.5 min-h-9 px-2 rounded-lg text-sm text-ink-2 hover:text-ink hover:bg-paper-2 transition-colors"
         >
-          <span>Sitio Público</span>
-          <ExternalLink className="w-3.5 h-3.5" />
+          <span>Ir a la tienda</span>
+          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
         </Link>
 
-        {/* Notificaciones */}
-        <button
-          title="Notificaciones"
-          className="relative p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer"
+        <div className="hidden md:block h-5 w-px bg-rule" aria-hidden="true" />
+
+        {/* Perfil y rol con el que se está viendo el panel */}
+        <Link
+          to="/mi-cuenta/perfil"
+          aria-label={`Mi perfil: ${usuario?.nombre || 'Usuario'}, ${rolActivo}`}
+          className="flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-paper-2 transition-colors"
         >
-          <Bell className="w-4 h-4" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full" />
-        </button>
-
-        {/* Separador */}
-        <div className="h-5 w-px bg-slate-200" />
-
-        {/* Perfil & Rol Activo */}
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-teal-50 text-[#0D786A] border border-teal-200 flex items-center justify-center font-bold text-xs">
+          <span
+            className="w-8 h-8 rounded-full bg-paper-3 text-ink border border-rule flex items-center justify-center font-bold text-xs"
+            aria-hidden="true"
+          >
             {usuario?.nombre ? usuario.nombre.charAt(0).toUpperCase() : 'U'}
-          </div>
-          <div className="hidden md:flex flex-col text-left">
-            <span className="text-xs font-semibold text-slate-800 leading-tight">
-              {usuario?.nombre || 'Usuario GesCom'}
-            </span>
-            <span className="text-[11px] text-slate-400 flex items-center gap-1">
-              <Shield className="w-3 h-3 text-[#0D786A]" />
-              {rolActivo}
-            </span>
-          </div>
-        </div>
+          </span>
+          <span className="hidden md:flex flex-col text-left">
+            <span className="text-sm font-medium text-ink leading-tight">{usuario?.nombre || 'Usuario'}</span>
+            <span className="text-xs text-muted leading-tight">{rolActivo}</span>
+          </span>
+        </Link>
 
-        {/* Botón Salir */}
-        <button
-          onClick={handleLogout}
-          title="Cerrar Sesión"
-          className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" />
+        <button type="button" onClick={handleLogout} title="Cerrar sesión" aria-label="Cerrar sesión" className="boton-icono peligro">
+          <LogOut className="w-[18px] h-[18px]" aria-hidden="true" />
         </button>
       </div>
     </header>

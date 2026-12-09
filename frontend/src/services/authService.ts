@@ -1,7 +1,6 @@
-import axios from 'axios';
 import api from './api';
 import { Usuario } from '../types';
-import { apiMessage, isNetworkError } from '../utils/http';
+import { apiMessage } from '../utils/http';
 
 export interface LoginCredentials {
   email: string;
@@ -15,7 +14,7 @@ export interface AuthResponse {
 }
 
 function normalizeUsuario(raw: Usuario & { rol?: string }): Usuario {
-  const rolNombre = raw.roles?.nombre || raw.rol || 'Admin';
+  const rolNombre = raw.roles?.nombre || raw.rol || 'Cliente';
   return {
     ...raw,
     roles: raw.roles || {
@@ -26,24 +25,9 @@ function normalizeUsuario(raw: Usuario & { rol?: string }): Usuario {
   };
 }
 
-function demoUser(email: string): AuthResponse {
-  const isClient = email.toLowerCase().includes('cliente');
-  const rolId = isClient ? 2 : 1;
-  const usuario: Usuario = {
-    id: rolId,
-    nombre: isClient ? 'Cliente Demo GesCom' : 'Administrador GesCom',
-    email,
-    rolId,
-    estado: 'activo',
-    roles: {
-      id: rolId,
-      nombre: isClient ? 'Cliente' : 'Admin',
-      descripcion: isClient ? 'Acceso de cliente' : 'Administrador total',
-      estado: 'activo',
-    },
-  };
-  return { token: `demo-jwt-token-${Date.now()}`, usuario };
-}
+// Las versiones anteriores guardaban sesiones simuladas sin servidor: ya no se aceptan.
+const esTokenReal = (token: string) =>
+  !token.startsWith('demo-jwt-token') && !token.startsWith('session-default');
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthResponse> {
@@ -67,13 +51,7 @@ export const authService = {
       localStorage.setItem('usuario', JSON.stringify(data.usuario));
       return data;
     } catch (error) {
-      if (!isNetworkError(error) && axios.isAxiosError(error) && error.response) {
-        throw new Error(apiMessage(error, 'Credenciales inválidas'));
-      }
-      const demo = demoUser(credentials.email);
-      localStorage.setItem('token', demo.token);
-      localStorage.setItem('usuario', JSON.stringify(demo.usuario));
-      return demo;
+      throw new Error(apiMessage(error, 'Credenciales inválidas'), { cause: error });
     }
   },
 
@@ -86,11 +64,15 @@ export const authService = {
     try {
       const stored = localStorage.getItem('usuario');
       const token = localStorage.getItem('token');
-      if (!stored || !token || token.startsWith('session-default')) return null;
+      if (!stored || !token || !esTokenReal(token)) return null;
       return JSON.parse(stored) as Usuario;
     } catch {
       return null;
     }
+  },
+
+  guardarUsuario(usuario: Usuario): void {
+    localStorage.setItem('usuario', JSON.stringify(usuario));
   },
 
   getToken(): string | null {
@@ -99,6 +81,6 @@ export const authService = {
 
   isAuthenticated(): boolean {
     const token = localStorage.getItem('token');
-    return !!token && !token.startsWith('session-default');
+    return !!token && esTokenReal(token);
   },
 };

@@ -115,7 +115,7 @@ export const eliminarEmpleado = async (req: Request, res: Response) => {
       return res.status(400).json({ mensaje: "El ID debe ser un número" });
     }
 
-    const empleado = await eliminarEmpleadoService(id);
+    const empleado = await eliminarEmpleadoService(id, req.usuarios?.id);
     res.status(200).json({
       mensaje: "Empleado eliminado correctamente",
       empleado,

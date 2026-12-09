@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parcialSinDefaults } from "./parcial";
 
 export const detalleVentaItemSchema = z.object({
   productoId: z.coerce.number().int().positive("El productoId debe ser un ID válido"),
@@ -17,7 +18,7 @@ export const ventaSchema = z.object({
   productos: z.array(detalleVentaItemSchema).optional(),
 });
 
-export const actualizarVentaSchema = ventaSchema.partial();
+export const actualizarVentaSchema = parcialSinDefaults(ventaSchema);
 
 export type CrearVentaDTO = z.infer<typeof ventaSchema>;
 export type ActualizarVentaDTO = z.infer<typeof actualizarVentaSchema>;

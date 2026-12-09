@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { parcialSinDefaults } from "./parcial";
 
 export const clienteSchema = z.object({
   tipo_documento: z.string().min(2, "Tipo de documento requerido").max(20),
@@ -13,7 +14,7 @@ export const clienteSchema = z.object({
   estado: z.string().max(20).optional().default("activo"),
 });
 
-export const actualizarClienteSchema = clienteSchema.partial();
+export const actualizarClienteSchema = parcialSinDefaults(clienteSchema);
 
 export type CrearClienteDTO = z.infer<typeof clienteSchema>;
 export type ActualizarClienteDTO = z.infer<typeof actualizarClienteSchema>;

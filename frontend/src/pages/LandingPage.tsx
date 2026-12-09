@@ -1,195 +1,187 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Package,
-  ShoppingCart,
-  Calculator,
-  CreditCard,
-  Users,
-  ShieldCheck,
-  TrendingUp,
-  BarChart2,
-  CheckCircle2,
-  Sparkles,
-} from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, RotateCcw, ShieldCheck, ShoppingBag, Truck } from 'lucide-react';
 import { PublicNavbar } from '../components/layout/PublicNavbar';
 import { PublicFooter } from '../components/layout/PublicFooter';
+import { ImagenProducto } from '../components/tienda/ImagenProducto';
+import { ProductCard } from '../components/tienda/ProductCard';
+import { unsplash } from '../data/productosDemo';
+import { tiendaService } from '../services/tiendaService';
+import type { ProductoTienda } from '../types/tienda';
+import { POLITICAS } from '../config/politicasTienda';
+
+const beneficios = [
+  { icon: Truck, titulo: 'Envío a todo el país', texto: 'Recibe tu pedido en la puerta de tu casa.' },
+  { icon: RotateCcw, titulo: 'Cambios fáciles', texto: `Tienes ${POLITICAS.diasCambio} días para cambiar tu prenda.` },
+  { icon: ShieldCheck, titulo: 'Pago seguro', texto: 'Tus datos protegidos en cada compra.' },
+];
+
+const TODAS = 'Todas';
+
+const CardSkeleton: React.FC = () => (
+  <div className="flex flex-col bg-paper rounded-xl border border-rule overflow-hidden animate-pulse">
+    <div className="aspect-4/5 bg-paper-3" />
+    <div className="p-5 space-y-3">
+      <div className="h-3 w-1/3 bg-paper-3 rounded" />
+      <div className="h-4 w-3/4 bg-paper-3 rounded" />
+      <div className="h-6 w-1/2 bg-paper-3 rounded" />
+      <div className="h-11 w-full bg-paper-3 rounded-xl mt-5" />
+    </div>
+  </div>
+);
 
 export const LandingPage: React.FC = () => {
-  const features = [
-    {
-      icon: Package,
-      title: 'Gestión de Inventario',
-      description:
-        'Control estricto de existencias, alertas tempranas de stock bajo, códigos de referencia y precios de compra/venta.',
-      color: 'bg-teal-50 text-[#0D786A]',
-    },
-    {
-      icon: ShoppingCart,
-      title: 'Punto de Ventas & Facturación',
-      description:
-        'Emisión ágil de ventas, generación de folios correlativos, control por métodos de pago y desglose por productos.',
-      color: 'bg-emerald-50 text-emerald-700',
-    },
-    {
-      icon: Calculator,
-      title: 'Contabilidad Automatizada',
-      description:
-        'Sincronización instantánea de ingresos por ventas y egresos operativos con cálculo automático de utilidad neta.',
-      color: 'bg-blue-50 text-blue-700',
-    },
-    {
-      icon: CreditCard,
-      title: 'Cartera & Cobranzas',
-      description:
-        'Seguimiento a cuentas por cobrar, fechas límite de pago, conciliación y estado financiero de clientes.',
-      color: 'bg-purple-50 text-purple-700',
-    },
-    {
-      icon: Users,
-      title: 'Nómina & Empleados',
-      description:
-        'Administración de colaboradores, asignación de cargos, sueldos base y trazabilidad por vendedor.',
-      color: 'bg-amber-50 text-amber-700',
-    },
-    {
-      icon: ShieldCheck,
-      title: 'Seguridad Basada en Roles',
-      description:
-        'Acceso segmentado para administradores y clientes, protección de rutas y respaldo con PostgreSQL.',
-      color: 'bg-slate-100 text-slate-700',
-    },
-  ];
+  const [productos, setProductos] = useState<ProductoTienda[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [categoria, setCategoria] = useState(TODAS);
+
+  useEffect(() => {
+    let activo = true;
+    tiendaService.getCatalogo().then(({ productos }) => {
+      if (!activo) return;
+      setProductos(productos);
+      setCargando(false);
+    });
+    return () => {
+      activo = false;
+    };
+  }, []);
+
+  const categorias = useMemo(
+    () => [TODAS, ...Array.from(new Set(productos.map((p) => p.categoria)))],
+    [productos]
+  );
+
+  const productosVisibles =
+    categoria === TODAS ? productos : productos.filter((p) => p.categoria === categoria);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans">
+    <div className="min-h-dvh bg-paper-2 flex flex-col font-sans text-ink">
       <PublicNavbar />
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden pt-16 pb-20 md:pt-24 md:pb-28">
-        <div className="max-w-7xl mx-auto px-6 relative z-10">
-          <div className="text-center max-w-3xl mx-auto">
-            {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200/60 text-[#0D786A] text-xs font-semibold mb-6">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>GesCom 2.0 • Sistema Integral de Gestión Empresarial</span>
-            </div>
-
-            <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
-              Control total de tu negocio en una{' '}
-              <span className="text-[#0D786A]">plataforma unificada</span>
+      {/* 1. Hero principal */}
+      <section className="bg-inverse text-inverse-ink">
+        <div className="max-w-7xl mx-auto px-6 py-16 md:py-24 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+          {/* Texto */}
+          <div className="text-center lg:text-left">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.05] max-w-[16ch] mx-auto lg:mx-0">
+              Descubre las últimas
+              <br />
+              tendencias en moda
             </h1>
 
-            <p className="mt-6 text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-              Administra inventario, ventas, ingresos, egresos, cartera de clientes y nómina de
-              empleados con máxima precisión, gráficos analíticos y diseño ergonómico.
+            <p className="mt-6 text-base md:text-lg text-inverse-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
+              Renueva tu estilo con nuestras prendas exclusivas. Diseños actuales, materiales de
+              calidad y precios pensados para ti.
             </p>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                to="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-base font-semibold transition-all shadow-md hover:shadow-lg"
-              >
-                <span>Iniciar Sesión</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
               <a
-                href="#modulos"
-                className="w-full sm:w-auto inline-flex items-center justify-center px-7 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-base font-medium transition-all shadow-xs"
+                href="#coleccion"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 min-h-12 rounded-full bg-paper hover:bg-paper-3 text-ink text-base font-medium transition-colors whitespace-nowrap"
               >
-                Explorar Sistema
+                <span>Ver colección</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </a>
             </div>
+          </div>
 
-            {/* Quick Metrics Banner */}
-            <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
-              <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
-                <span className="text-xs text-slate-400 font-medium">Tiempo de Respuesta</span>
-                <p className="text-xl font-bold text-slate-900 mt-1">&lt; 100ms</p>
-              </div>
-              <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
-                <span className="text-xs text-slate-400 font-medium">Módulos Conectados</span>
-                <p className="text-xl font-bold text-[#0D786A] mt-1">10 Entidades</p>
-              </div>
-              <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
-                <span className="text-xs text-slate-400 font-medium">Conciliación Contable</span>
-                <p className="text-xl font-bold text-slate-900 mt-1">100% Automática</p>
-              </div>
-              <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
-                <span className="text-xs text-slate-400 font-medium">Arquitectura</span>
-                <p className="text-xl font-bold text-emerald-600 mt-1">React + Prisma</p>
-              </div>
-            </div>
+          {/* Collage de imágenes */}
+          <div className="grid grid-cols-2 gap-4 max-w-lg mx-auto lg:max-w-none w-full">
+            <ImagenProducto
+              src={unsplash('1483985988355-763728e1935b', 900)}
+              alt="Mujer con bolsas de compras"
+              prioridad
+              className="row-span-2 w-full h-full min-h-88 rounded-xl ring-1 ring-inverse-rule"
+            />
+            <ImagenProducto
+              src={unsplash('1490481651871-ab68de25d43d', 600)}
+              alt="Perchero con prendas de temporada"
+              className="w-full aspect-square rounded-xl ring-1 ring-inverse-rule"
+            />
+            <ImagenProducto
+              src={unsplash('1441986300917-64674bd600d8', 600)}
+              alt="Interior de tienda de ropa"
+              className="w-full aspect-square rounded-xl ring-1 ring-inverse-rule"
+            />
           </div>
         </div>
-
-        {/* Subtle background decoration */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-emerald-100/40 blur-3xl -z-10 rounded-full pointer-events-none" />
       </section>
 
-      {/* Features Grid Section */}
-      <section id="modulos" className="py-16 bg-white border-y border-slate-100">
+      {/* Beneficios */}
+      <section className="border-y border-rule bg-paper">
+        <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
+          {beneficios.map(({ icon: Icon, titulo, texto }) => (
+            <div key={titulo} className="flex items-center gap-4">
+              <Icon className="w-6 h-6 shrink-0 text-ink" aria-hidden="true" />
+              <div>
+                <p className="text-sm font-medium text-ink">{titulo}</p>
+                <p className="text-sm text-muted">{texto}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 2. Productos destacados */}
+      <section id="coleccion" className="py-20 md:py-28 scroll-mt-20">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <h2 className="text-2xl md:text-3xl font-bold text-slate-900">
-              Módulos diseñados para operaciones de alto rendimiento
+          <div className="max-w-2xl mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">
+              Lo más buscado de la temporada
             </h2>
-            <p className="text-sm text-slate-500 mt-3">
-              Cada componente de GesCom está sincronizado en tiempo real con el backend para evitar
-              discrepancias y optimizar la toma de decisiones.
+            <p className="mt-4 text-muted">
+              Prendas seleccionadas para que armes tus mejores outfits.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feat, index) => {
-              const Icon = feat.icon;
-              return (
-                <div
-                  key={index}
-                  className="bg-slate-50/70 p-6 rounded-2xl border border-slate-100 hover:border-slate-200 hover:shadow-xs transition-all flex flex-col justify-between group"
+          {/* Filtro por categoría */}
+          {!cargando && categorias.length > 2 && (
+            <div className="flex flex-wrap gap-2 mb-10" role="group" aria-label="Filtrar por categoría">
+              {categorias.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategoria(cat)}
+                  aria-pressed={categoria === cat}
+                  className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
+                    categoria === cat
+                      ? 'bg-marca border-marca text-accent-ink'
+                      : 'bg-paper border-rule text-ink-2 hover:border-rule-2 hover:text-ink'
+                  }`}
                 >
-                  <div>
-                    <div
-                      className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-transform group-hover:scale-105 ${feat.color}`}
-                    >
-                      <Icon className="w-6 h-6" />
-                    </div>
-                    <h3 className="text-base font-bold text-slate-800 mb-2">{feat.title}</h3>
-                    <p className="text-xs text-slate-500 leading-relaxed">{feat.description}</p>
-                  </div>
-                </div>
-              );
-            })}
+                  {cat}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* 1 col celular · 2 tablet · 3 laptop · 4 escritorio */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+            {cargando
+              ? Array.from({ length: 8 }, (_, i) => <CardSkeleton key={i} />)
+              : productosVisibles.map((producto) => (
+                  <ProductCard key={`${producto.origen}-${producto.id}`} producto={producto} />
+                ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Banner */}
-      <section className="py-16 bg-slate-900 text-white relative overflow-hidden">
-        <div className="max-w-5xl mx-auto px-6 text-center relative z-10">
-          <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight">
-            Comienza a administrar tu empresa hoy mismo
+      {/* CTA final */}
+      <section className="px-6 pb-20 md:pb-28">
+        <div className="max-w-7xl mx-auto rounded-xl bg-inverse text-inverse-ink px-8 py-16 md:py-20 text-center">
+          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mx-auto">
+            Compra fácil, rápido y con estilo
           </h2>
-          <p className="text-slate-400 max-w-xl mx-auto mt-4 text-sm leading-relaxed">
-            Accede al panel de control interactivo con los roles de Administrador o Cliente y
-            experimenta el flujo de trabajo de GesCom.
+          <p className="mt-4 text-inverse-muted max-w-xl mx-auto">
+            Encuentra tu próxima prenda favorita y recíbela sin complicaciones.
           </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0D786A] hover:bg-[#0a5f54] text-white text-sm font-semibold transition-all shadow-md"
-            >
-              <span>Acceder al Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition-all"
-            >
-              <span>Ingresar con Credenciales</span>
-            </Link>
-          </div>
+          <a
+            href="#coleccion"
+            className="mt-8 inline-flex items-center gap-2 px-8 min-h-12 rounded-full bg-paper hover:bg-paper-3 text-ink font-medium transition-colors whitespace-nowrap"
+          >
+            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+            <span>Comprar ahora</span>
+          </a>
         </div>
       </section>
 

@@ -1,4 +1,6 @@
+import { randomBytes } from "crypto";
 import { prisma } from "../config/prisma";
+import { crearUsuarioService, eliminarUsuarioSiQuedaSuelto } from "./usuariosService";
 import { CrearEmpleadoDTO, ActualizarEmpleadoDTO } from "../validations/empleadosValidation";
 
 export const obtenerEmpleadosService = async () => {
@@ -20,7 +22,7 @@ export const obtenerEmpleadosService = async () => {
         },
       },
     },
-    orderBy: { id: "asc" },
+    orderBy: { id: "desc" }, // lo más reciente primero: lo recién creado se ve sin cambiar de página
   });
 };
 
@@ -58,22 +60,35 @@ export const obtenerEmpleadoPorDocumentoService = async (numero_documento: strin
   });
 };
 
+// Lo que el personal (no solo el Admin) puede ver de un empleado: sin salario, documento ni datos de contacto.
+export const DATOS_PUBLICOS_EMPLEADO = { id: true, nombres: true, apellidos: true, cargo: true, estado: true } as const;
+
+// Vendedores activos para el formulario de ventas (lo usa también el rol Empleado).
+export const obtenerVendedoresService = async () => {
+  return prisma.empleados.findMany({
+    where: { estado: { equals: "activo", mode: "insensitive" } },
+    select: DATOS_PUBLICOS_EMPLEADO,
+    orderBy: { nombres: "asc" },
+  });
+};
+
 async function ensureUsuarioVinculado(email: string, nombre: string) {
   const existing = await prisma.usuarios.findUnique({ where: { email } });
   if (existing) return existing;
 
-  const roles = await prisma.roles.findMany();
-  const rol =
-    roles.find((r) => r.nombre.toLowerCase() === "admin") || roles[0];
+  // Un empleado nuevo entra con el rol Empleado (antes recibía Admin). Si necesita más acceso,
+  // el Admin se lo cambia desde el módulo Usuarios.
+  const rol = await prisma.roles.findFirst({ where: { nombre: { equals: "Empleado", mode: "insensitive" } } });
   if (!rol) {
-    throw new Error("No existen roles en el sistema. Reinicia el backend para crear los roles demo.");
+    throw new Error("No existe el rol Empleado. Reinicia el backend para crear los roles iniciales.");
   }
 
-  const { crearUsuarioService } = await import("./usuariosService");
   return crearUsuarioService({
     nombre: nombre.slice(0, 30),
     email,
-    contrase_a: "gescom123",
+    // Contraseña aleatoria que nadie conoce: para darle acceso al sistema, el Admin
+    // le asigna una contraseña desde el módulo Usuarios. (Antes era "gescom123" para todos.)
+    contrase_a: randomBytes(24).toString("hex"),
     rolId: rol.id,
   });
 }
@@ -126,8 +141,11 @@ export const actualizarEmpleadoService = async (id: number, data: ActualizarEmpl
   });
 };
 
-export const eliminarEmpleadoService = async (id: number) => {
-  return prisma.empleados.delete({
-    where: { id },
+// También borra la cuenta de usuario que se creó para este registro, si no la usa nadie más.
+export const eliminarEmpleadoService = async (id: number, idQuienBorra?: number) => {
+  return prisma.$transaction(async (tx) => {
+    const eliminado = await tx.empleados.delete({ where: { id } });
+    await eliminarUsuarioSiQuedaSuelto(tx, eliminado.email, idQuienBorra);
+    return eliminado;
   });
 };

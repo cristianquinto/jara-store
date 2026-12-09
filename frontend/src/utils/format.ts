@@ -18,12 +18,9 @@ export function formatDate(value?: string | Date | null, fallback = '—'): stri
   });
 }
 
-export function folioVenta(id: number, fecha?: string): string {
-  const d = fecha ? new Date(fecha) : new Date();
-  const stamp = Number.isNaN(d.getTime())
-    ? '00000000'
-    : `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-  return `VTA-${stamp}-${String(id).padStart(4, '0')}`;
+// Mismo formato que usa el backend (contabilidad, tienda y correos): VTA-<id>.
+export function folioVenta(id: number): string {
+  return `VTA-${id}`;
 }
 
 export function fullName(

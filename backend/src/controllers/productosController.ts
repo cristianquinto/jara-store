@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import {
   obtenerProductosService,
+  obtenerProductosTiendaService,
   obtenerProductoPorIdService,
   obtenerProductoPorReferenciaService,
   crearProductoService,
@@ -127,5 +128,15 @@ export const eliminarProducto = async (req: Request, res: Response) => {
       });
     }
     res.status(500).json({ mensaje: "Error al eliminar el producto" });
+  }
+};
+
+export const getProductosTienda = async (_req: Request, res: Response) => {
+  try {
+    const productos = await obtenerProductosTiendaService();
+    res.status(200).json(productos);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ mensaje: "Error al obtener el catálogo de la tienda" });
   }
 };

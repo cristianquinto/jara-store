@@ -8,7 +8,7 @@ export const obtenerCategoriasService = async () => {
         select: { productos: true },
       },
     },
-    orderBy: { id: "asc" },
+    orderBy: { id: "desc" }, // lo más reciente primero: lo recién creado se ve sin cambiar de página
   });
 };
 

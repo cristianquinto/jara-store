@@ -57,25 +57,32 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CatalogFormValues>({
+  } = useForm<z.input<typeof catalogSchema>, unknown, CatalogFormValues>({
     resolver: zodResolver(catalogSchema),
     defaultValues: { nombre: '', descripcion: '', estado: 'activo' },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      setItems(await service.getAll());
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const lista = await service.getAll();
+        if (vigente) setItems(lista);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [service, recarga]);
 
   const handleOpenCreate = () => {
     setEditingItem(null);
@@ -119,17 +126,17 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
     {
       key: 'id',
       header: 'ID',
-      render: (item) => <span className="font-mono text-xs text-slate-400">#{item.id}</span>,
+      render: (item) => <span className="font-mono text-xs text-muted">#{item.id}</span>,
     },
     {
       key: 'nombre',
       header: 'Nombre',
-      render: (item) => <span className="font-semibold text-slate-800">{item.nombre}</span>,
+      render: (item) => <span className="font-medium text-ink">{item.nombre}</span>,
     },
     {
       key: 'descripcion',
       header: 'Descripción',
-      render: (item) => <span className="text-slate-500 text-xs">{item.descripcion || '—'}</span>,
+      render: (item) => <span className="text-muted text-xs">{item.descripcion || 'Sin descripción'}</span>,
     },
     {
       key: 'estado',
@@ -141,8 +148,8 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{title}</h1>
-        <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+        <h1 className="text-2xl font-bold text-ink">{title}</h1>
+        <p className="text-sm text-muted mt-1">{subtitle}</p>
       </div>
 
       <DataTable
@@ -167,43 +174,46 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <Alert message={formError} />
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Nombre</label>
+            <label htmlFor="f-nombre" className="etiqueta">Nombre<span className="requerido" aria-hidden="true">*</span></label>
             <input
               type="text"
               {...register('nombre')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-nombre"
+              className="campo"
             />
-            {errors.nombre && <p className="text-xs text-rose-500 mt-1">{errors.nombre.message}</p>}
+            {errors.nombre && <p className="campo-error">{errors.nombre.message}</p>}
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Descripción</label>
+            <label htmlFor="f-descripcion" className="etiqueta">Descripción</label>
             <textarea
               rows={2}
               {...register('descripcion')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-descripcion"
+              className="campo"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+            <label htmlFor="f-estado" className="etiqueta">Estado<span className="requerido" aria-hidden="true">*</span></label>
             <select
               {...register('estado')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-estado"
+              className="campo"
             >
               <option value="activo">Activo</option>
               <option value="inactivo">Inactivo</option>
             </select>
           </div>
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="acciones-form">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="boton-sec"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="boton"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear'}
             </button>
@@ -218,13 +228,13 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
           title={viewingItem.nombre}
           subtitle={`${title} #${viewingItem.id}`}
         >
-          <div className="space-y-2 text-sm bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <div className="space-y-2 text-sm bg-paper-2 p-4 rounded-xl border border-rule">
             <div className="flex justify-between">
-              <span className="text-slate-500">Descripción</span>
-              <span className="text-slate-800">{viewingItem.descripcion || '—'}</span>
+              <span className="text-muted">Descripción</span>
+              <span className="text-ink">{viewingItem.descripcion || 'Sin descripción'}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-500">Estado</span>
+              <span className="text-muted">Estado</span>
               <Badge status={viewingItem.estado} />
             </div>
           </div>

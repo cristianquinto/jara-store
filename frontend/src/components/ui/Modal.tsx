@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -10,14 +10,18 @@ interface ModalProps {
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl';
 }
 
-export const Modal: React.FC<ModalProps> = ({
-  isOpen,
-  onClose,
-  title,
-  subtitle,
-  children,
-  maxWidth = 'lg',
-}) => {
+const maxWidthClasses = {
+  sm: 'max-w-sm',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-xl',
+  '2xl': 'max-w-2xl',
+};
+
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, subtitle, children, maxWidth = 'lg' }) => {
+  const tituloId = useId();
+  const ventanaRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -32,44 +36,44 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen, onClose]);
 
+  // Al abrir, el foco entra a la ventana (y vuelve a donde estaba al cerrarla).
+  useEffect(() => {
+    if (!isOpen) return;
+    const anterior = document.activeElement as HTMLElement | null;
+    ventanaRef.current?.focus();
+    return () => anterior?.focus?.();
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
-  const maxWidthClasses = {
-    sm: 'max-w-sm',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-xl',
-    '2xl': 'max-w-2xl',
-  };
-
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto">
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs transition-opacity"
-        onClick={onClose}
-      />
+    <div className="fixed inset-0 z-[400] overflow-y-auto">
+      <div className="fixed inset-0 bg-scrim" onClick={onClose} />
 
-      <div className="flex min-h-full items-center justify-center p-4 text-center">
+      {/* `relative` pone la ventana por encima del fondo (que es `fixed`): sin él, el fondo
+          tapaba el formulario y cualquier clic dentro lo cerraba. */}
+      <div className="relative flex min-h-full items-center justify-center p-4 pointer-events-none">
         <div
-          className={`w-full ${maxWidthClasses[maxWidth]} transform overflow-hidden rounded-2xl bg-white text-left align-middle shadow-2xl transition-all border border-slate-100 animate-in fade-in zoom-in-95 duration-150`}
+          ref={ventanaRef}
+          tabIndex={-1}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={tituloId}
+          className={`modal-entrada pointer-events-auto w-full ${maxWidthClasses[maxWidth]} rounded-xl bg-paper text-left shadow-overlay focus-visible:outline-none`}
         >
-          {/* Header */}
-          <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <div>
-              <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-              {subtitle && <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>}
+          <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-rule">
+            <div className="min-w-0">
+              <h2 id={tituloId} className="text-lg font-bold text-ink">
+                {title}
+              </h2>
+              {subtitle && <p className="text-sm text-muted mt-1">{subtitle}</p>}
             </div>
-            <button
-              onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
-            >
-              <X className="w-5 h-5" />
+            <button type="button" onClick={onClose} aria-label="Cerrar" className="boton-icono -mr-2 shrink-0">
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
 
-          {/* Body */}
-          <div className="px-6 py-4 max-h-[75vh] overflow-y-auto">{children}</div>
+          <div className="px-6 py-5 max-h-[75dvh] overflow-y-auto">{children}</div>
         </div>
       </div>
     </div>

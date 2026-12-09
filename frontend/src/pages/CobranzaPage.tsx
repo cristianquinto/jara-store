@@ -2,14 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { CreditCard, Clock, CheckCircle2, AlertCircle } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
+import { Cifras } from '../components/ui/Cifras';
+import { money } from '../utils/format';
+import { runMutation } from '../utils/http';
+import { Alert } from '../components/ui/Alert';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
 import { Badge } from '../components/ui/Badge';
 import { cobranzasService } from '../services/cobranzasService';
 import { clientesService } from '../services/clientesService';
 import { Cobranza, Cliente } from '../types';
+import { useAuth } from '../context/authContext';
 
 const cobranzaSchema = z.object({
   clienteId: z.coerce.number().min(1, 'Selecciona un cliente'),
@@ -22,7 +26,19 @@ const cobranzaSchema = z.object({
 
 type CobranzaFormValues = z.infer<typeof cobranzaSchema>;
 
+// Fecha de hoy y fecha de cobro a 30 días (formato del <input type="date">).
+function fechasPorDefecto() {
+  const hoy = new Date();
+  const cobro = new Date(hoy);
+  cobro.setDate(cobro.getDate() + 30);
+  const iso = (d: Date) => d.toISOString().split('T')[0];
+  return { fecha_ingreso: iso(hoy), fecha_cobro: iso(cobro) };
+}
+
 export const CobranzaPage: React.FC = () => {
+  // Eliminar es solo del Admin (el backend también lo exige); el Empleado consulta, crea y edita.
+  const { rolActivo } = useAuth();
+  const puedeEliminar = rolActivo === 'Admin';
   const [cobranzas, setCobranzas] = useState<Cobranza[]>([]);
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
@@ -31,43 +47,51 @@ export const CobranzaPage: React.FC = () => {
   const [editingItem, setEditingItem] = useState<Cobranza | null>(null);
   const [viewingItem, setViewingItem] = useState<Cobranza | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<CobranzaFormValues>({
+  } = useForm<z.input<typeof cobranzaSchema>, unknown, CobranzaFormValues>({
     resolver: zodResolver(cobranzaSchema),
     defaultValues: {
       clienteId: 1,
-      fecha_ingreso: new Date().toISOString().split('T')[0],
-      fecha_cobro: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      ...fechasPorDefecto(),
       monto: 0,
       metodo_pago: 'transferencia',
       estado: 'activo',
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [cobList, clList] = await Promise.all([
-        cobranzasService.getAll(),
-        clientesService.getAll(),
-      ]);
-      setCobranzas(cobList);
-      setClientes(clList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [cobList, clList] = await Promise.all([
+          cobranzasService.getAll(),
+          clientesService.getAll(),
+        ]);
+        if (!vigente) return;
+        setCobranzas(cobList);
+        setClientes(clList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const totalPorCobrar = cobranzas
     .filter((c) => c.estado === 'activo' || c.estado === 'pendiente')
@@ -78,11 +102,11 @@ export const CobranzaPage: React.FC = () => {
     .reduce((acc, c) => acc + Number(c.monto), 0);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       clienteId: clientes[0]?.id || 1,
-      fecha_ingreso: new Date().toISOString().split('T')[0],
-      fecha_cobro: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      ...fechasPorDefecto(),
       monto: 0,
       metodo_pago: 'transferencia',
       estado: 'activo',
@@ -91,6 +115,7 @@ export const CobranzaPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Cobranza) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       clienteId: item.clienteId,
@@ -104,40 +129,38 @@ export const CobranzaPage: React.FC = () => {
   };
 
   const onSubmit = async (data: CobranzaFormValues) => {
-    try {
-      if (editingItem) {
-        await cobranzasService.update(editingItem.id, data as any);
-      } else {
-        await cobranzasService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? cobranzasService.update(editingItem.id, data) : cobranzasService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await cobranzasService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => cobranzasService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Cobranza>[] = [
     {
       key: 'id',
       header: 'ID',
-      render: (c) => <span className="font-mono text-xs text-slate-400">#{c.id}</span>,
+      render: (c) => <span className="font-mono text-xs text-muted">#{c.id}</span>,
     },
     {
       key: 'cliente',
-      header: 'CLIENTE',
+      header: 'Cliente',
       render: (c) => {
         const cl = c.clientes || clientes.find((cli) => cli.id === c.clienteId);
         return (
-          <span className="font-semibold text-slate-800 text-sm">
+          <span className="font-medium text-ink text-sm">
             {cl ? `${cl.nombres} ${cl.apellidos}` : `Cliente #${c.clienteId}`}
           </span>
         );
@@ -145,28 +168,28 @@ export const CobranzaPage: React.FC = () => {
     },
     {
       key: 'fecha_cobro',
-      header: 'FECHA LÍMITE',
-      render: (c) => <span className="text-slate-500 text-xs">{c.fecha_cobro}</span>,
+      header: 'Fecha límite',
+      render: (c) => <span className="text-muted text-xs">{c.fecha_cobro}</span>,
     },
     {
       key: 'metodo_pago',
-      header: 'MÉTODO ESPERADO',
+      header: 'Método esperado',
       render: (c) => (
-        <span className="capitalize text-xs font-medium text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
+        <span className="capitalize text-xs font-medium text-ink-2 bg-paper-3 px-2 py-0.5 rounded-md">
           {c.metodo_pago}
         </span>
       ),
     },
     {
       key: 'monto',
-      header: 'MONTO',
+      header: 'Monto',
       render: (c) => (
-        <span className="font-bold text-slate-900">${Number(c.monto).toFixed(2)}</span>
+        <span className="font-bold text-ink">${Number(c.monto).toFixed(2)}</span>
       ),
     },
     {
       key: 'estado',
-      header: 'ESTADO',
+      header: 'Estado',
       render: (c) => <Badge status={c.estado} />,
     },
   ];
@@ -174,37 +197,24 @@ export const CobranzaPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-ink">
           Gestión de Cobranza & Cartera
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-sm text-muted mt-1">
           Monitoreo de cuentas por cobrar, calendario de vencimientos y acuerdos de pago
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs text-slate-400 font-medium">Por Cobrar</span>
-            <p className="text-xl font-bold text-slate-900 mt-1">${totalPorCobrar.toFixed(2)}</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">
-            <Clock className="w-5 h-5" />
-          </div>
-        </div>
+      <Cifras
+        cifras={[
+          { etiqueta: 'Por cobrar', valor: money(totalPorCobrar) },
+          { etiqueta: 'Total cobrado', valor: money(totalCobrado) },
+        ]}
+      />
 
-        <div className="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs flex items-center justify-between">
-          <div>
-            <span className="text-xs text-slate-400 font-medium">Total Cobrado</span>
-            <p className="text-xl font-bold text-emerald-600 mt-1">${totalCobrado.toFixed(2)}</p>
-          </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <CheckCircle2 className="w-5 h-5" />
-          </div>
-        </div>
-      </div>
-
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Cuentas por Cobrar"
         columns={columns}
         data={cobranzas}
@@ -216,7 +226,7 @@ export const CobranzaPage: React.FC = () => {
         addNewLabel="Nueva Cuenta"
         onView={(c) => setViewingItem(c)}
         onEdit={handleOpenEdit}
-        onDelete={(c) => setDeletingId(c.id)}
+        onDelete={puedeEliminar ? (c) => setDeletingId(c.id) : undefined}
       />
 
       {/* Modal Crear / Editar */}
@@ -227,13 +237,15 @@ export const CobranzaPage: React.FC = () => {
         subtitle="Asigna el cliente y condiciones del compromiso de pago"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-clienteId" className="etiqueta">
               Cliente Deudor
-            </label>
+            <span className="requerido" aria-hidden="true">*</span></label>
             <select
               {...register('clienteId')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-clienteId"
+              className="campo"
             >
               {clientes.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -245,51 +257,55 @@ export const CobranzaPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-fecha_ingreso" className="etiqueta">
                 Fecha de Emisión
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="date"
                 {...register('fecha_ingreso')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-fecha_ingreso"
+                className="campo"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-fecha_cobro" className="etiqueta">
                 Fecha Límite de Cobro
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="date"
                 {...register('fecha_cobro')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-fecha_cobro"
+                className="campo"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-monto" className="etiqueta">
                 Monto Pendiente ($)
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <input
                 type="number"
                 step="0.01"
                 {...register('monto')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-monto"
+                className="campo"
               />
               {errors.monto && (
-                <p className="text-xs text-rose-500 mt-1">{errors.monto.message}</p>
+                <p className="campo-error">{errors.monto.message}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-metodo_pago" className="etiqueta">
                 Método de Pago
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('metodo_pago')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-metodo_pago"
+                className="campo"
               >
                 <option value="transferencia">Transferencia</option>
                 <option value="efectivo">Efectivo</option>
@@ -300,12 +316,13 @@ export const CobranzaPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-estado" className="etiqueta">
               Estado de la Cartera
-            </label>
+            <span className="requerido" aria-hidden="true">*</span></label>
             <select
               {...register('estado')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-estado"
+              className="campo"
             >
               <option value="activo">Activo (Pendiente)</option>
               <option value="cobrado">Cobrado</option>
@@ -313,17 +330,17 @@ export const CobranzaPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="acciones-form">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="boton-sec"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="boton"
             >
               {editingItem ? 'Guardar Cambios' : 'Registrar Cuenta'}
             </button>
@@ -340,25 +357,25 @@ export const CobranzaPage: React.FC = () => {
           subtitle={`Registro #${viewingItem.id}`}
         >
           <div className="space-y-3 text-sm">
-            <div className="bg-slate-50 p-4 rounded-xl space-y-2 border border-slate-100">
+            <div className="bg-paper-2 p-4 rounded-xl space-y-2 border border-rule">
               <div className="flex justify-between">
-                <span className="text-slate-500">Cliente:</span>
-                <span className="font-semibold text-slate-800">
+                <span className="text-muted">Cliente:</span>
+                <span className="font-medium text-ink">
                   {viewingItem.clientes
                     ? `${viewingItem.clientes.nombres} ${viewingItem.clientes.apellidos}`
                     : `Cliente #${viewingItem.clienteId}`}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Monto:</span>
-                <span className="font-bold text-slate-900">${Number(viewingItem.monto).toFixed(2)}</span>
+                <span className="text-muted">Monto:</span>
+                <span className="font-bold text-ink">${Number(viewingItem.monto).toFixed(2)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Fecha Límite:</span>
-                <span className="text-slate-700">{viewingItem.fecha_cobro}</span>
+                <span className="text-muted">Fecha Límite:</span>
+                <span className="text-ink-2">{viewingItem.fecha_cobro}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Estado:</span>
+                <span className="text-muted">Estado:</span>
                 <Badge status={viewingItem.estado} />
               </div>
             </div>
@@ -366,7 +383,7 @@ export const CobranzaPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingItem(null)}
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200 cursor-pointer"
+                className="boton-sec"
               >
                 Cerrar
               </button>

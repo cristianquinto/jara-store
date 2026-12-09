@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Shield, User, Mail, Lock } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -33,13 +32,14 @@ export const UsuariosPage: React.FC = () => {
   const [viewingItem, setViewingItem] = useState<Usuario | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const [errorAccion, setErrorAccion] = useState<string | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors },
-  } = useForm<UsuarioFormValues>({
+  } = useForm<z.input<typeof usuarioSchema>, unknown, UsuarioFormValues>({
     resolver: zodResolver(usuarioSchema),
     defaultValues: {
       nombre: '',
@@ -50,24 +50,32 @@ export const UsuariosPage: React.FC = () => {
     },
   });
 
-  const loadData = async () => {
-    try {
-      setLoading(true);
-      const [uList, rList] = await Promise.all([usuariosService.getAll(), rolesService.getAll()]);
-      setUsuarios(uList);
-      setRoles(rList);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // loadData() pide una recarga; el efecto hace la consulta y descarta respuestas viejas.
+  const [recarga, setRecarga] = useState(0);
+  const loadData = () => setRecarga((n) => n + 1);
 
   useEffect(() => {
-    loadData();
-  }, []);
+    let vigente = true;
+    const cargar = async () => {
+      try {
+        const [uList, rList] = await Promise.all([usuariosService.getAll(), rolesService.getAll()]);
+        if (!vigente) return;
+        setUsuarios(uList);
+        setRoles(rList);
+      } catch (e) {
+        console.error(e);
+      } finally {
+        if (vigente) setLoading(false);
+      }
+    };
+    cargar();
+    return () => {
+      vigente = false;
+    };
+  }, [recarga]);
 
   const handleOpenCreate = () => {
+    setFormError(null);
     setEditingItem(null);
     reset({
       nombre: '',
@@ -80,6 +88,7 @@ export const UsuariosPage: React.FC = () => {
   };
 
   const handleOpenEdit = (item: Usuario) => {
+    setFormError(null);
     setEditingItem(item);
     reset({
       nombre: item.nombre,
@@ -92,51 +101,49 @@ export const UsuariosPage: React.FC = () => {
   };
 
   const onSubmit = async (data: UsuarioFormValues) => {
-    try {
-      if (editingItem) {
-        await usuariosService.update(editingItem.id, data as any);
-      } else {
-        await usuariosService.create(data as any);
-      }
+    const guardado = await runMutation(
+      () => (editingItem ? usuariosService.update(editingItem.id, data) : usuariosService.create(data)),
+      setFormError
+    );
+    if (guardado) {
       setIsModalOpen(false);
       loadData();
-    } catch (e) {
-      console.error(e);
     }
   };
 
   const handleDelete = async () => {
-    if (deletingId) {
-      await usuariosService.delete(deletingId);
-      setDeletingId(null);
-      loadData();
-    }
+    if (!deletingId) return;
+    const id = deletingId;
+    setDeletingId(null);
+    // runMutation devuelve null si falló (p. ej. el registro tiene ventas asociadas).
+    const eliminado = await runMutation(() => usuariosService.delete(id), setErrorAccion);
+    if (eliminado !== null) loadData();
   };
 
   const columns: Column<Usuario>[] = [
     {
       key: 'id',
       header: 'ID',
-      render: (u) => <span className="font-mono text-xs text-slate-400">#{u.id}</span>,
+      render: (u) => <span className="font-mono text-xs text-muted">#{u.id}</span>,
     },
     {
       key: 'nombre',
-      header: 'USUARIO',
+      header: 'Usuario',
       render: (u) => (
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-teal-50 text-[#0D786A] flex items-center justify-center font-bold text-xs shrink-0">
+          <div className="w-8 h-8 rounded-full bg-paper-3 text-marca flex items-center justify-center font-bold text-xs shrink-0">
             {u.nombre.charAt(0)}
           </div>
           <div>
-            <p className="font-semibold text-slate-800 text-sm">{u.nombre}</p>
-            <p className="text-xs text-slate-400">{u.email}</p>
+            <p className="font-medium text-ink text-sm">{u.nombre}</p>
+            <p className="text-xs text-muted">{u.email}</p>
           </div>
         </div>
       ),
     },
     {
       key: 'rol',
-      header: 'ROL ASIGNADO',
+      header: 'Rol asignado',
       render: (u) => {
         const r = u.roles || roles.find((rol) => rol.id === u.rolId);
         const rolName = r?.nombre || 'Admin';
@@ -145,7 +152,7 @@ export const UsuariosPage: React.FC = () => {
     },
     {
       key: 'estado',
-      header: 'ESTADO',
+      header: 'Estado',
       render: (u) => <Badge status={u.estado} />,
     },
   ];
@@ -153,15 +160,17 @@ export const UsuariosPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+        <h1 className="text-2xl font-bold text-ink">
           Usuarios & Permisos de Acceso
         </h1>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <p className="text-sm text-muted mt-1">
           Control de credenciales, roles asignados y seguridad en la plataforma
         </p>
       </div>
 
+      <Alert message={errorAccion} />
       <DataTable
+        loading={loading}
         title="Cuentas del Sistema"
         columns={columns}
         data={usuarios}
@@ -181,42 +190,46 @@ export const UsuariosPage: React.FC = () => {
         subtitle="Asigna permisos y datos de acceso para el usuario"
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <Alert message={formError} />
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-nombre" className="etiqueta">
               Nombre Completo
-            </label>
+            <span className="requerido" aria-hidden="true">*</span></label>
             <input
               type="text"
               {...register('nombre')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-nombre"
+              className="campo"
             />
             {errors.nombre && (
-              <p className="text-xs text-rose-500 mt-1">{errors.nombre.message}</p>
+              <p className="campo-error">{errors.nombre.message}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-email" className="etiqueta">
               Correo Electrónico
-            </label>
+            <span className="requerido" aria-hidden="true">*</span></label>
             <input
               type="email"
               {...register('email')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-email"
+              className="campo"
             />
             {errors.email && (
-              <p className="text-xs text-rose-500 mt-1">{errors.email.message}</p>
+              <p className="campo-error">{errors.email.message}</p>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label htmlFor="f-rolId" className="etiqueta">
                 Rol del Sistema
-              </label>
+              <span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('rolId')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-rolId"
+                className="campo"
               >
                 {roles.map((r) => (
                   <option key={r.id} value={r.id}>
@@ -227,10 +240,11 @@ export const UsuariosPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Estado</label>
+              <label htmlFor="f-estado" className="etiqueta">Estado<span className="requerido" aria-hidden="true">*</span></label>
               <select
                 {...register('estado')}
-                className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-estado"
+                className="campo"
               >
                 <option value="activo">Activo</option>
                 <option value="inactivo">Inactivo</option>
@@ -239,28 +253,29 @@ export const UsuariosPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label htmlFor="f-contrase_a" className="etiqueta">
               {editingItem ? 'Nueva Contraseña (dejar vacío para no cambiar)' : 'Contraseña Inicial'}
             </label>
             <input
               type="password"
               placeholder="••••••••"
               {...register('contrase_a')}
-              className="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-[#0D786A]/20 focus:border-[#0D786A] focus:outline-none"
+              id="f-contrase_a"
+              className="campo"
             />
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+          <div className="acciones-form">
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl cursor-pointer"
+              className="boton-sec"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 text-sm font-semibold text-white bg-[#0D786A] hover:bg-[#0a5f54] rounded-xl shadow-xs cursor-pointer"
+              className="boton"
             >
               {editingItem ? 'Guardar Cambios' : 'Crear Usuario'}
             </button>
@@ -277,21 +292,21 @@ export const UsuariosPage: React.FC = () => {
           subtitle={viewingItem.nombre}
         >
           <div className="space-y-3 text-sm">
-            <div className="bg-slate-50 p-4 rounded-xl space-y-2 border border-slate-100">
+            <div className="bg-paper-2 p-4 rounded-xl space-y-2 border border-rule">
               <div className="flex justify-between">
-                <span className="text-slate-500">Nombre:</span>
-                <span className="font-semibold text-slate-800">{viewingItem.nombre}</span>
+                <span className="text-muted">Nombre:</span>
+                <span className="font-medium text-ink">{viewingItem.nombre}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Email:</span>
-                <span className="text-slate-800">{viewingItem.email}</span>
+                <span className="text-muted">Email:</span>
+                <span className="text-ink">{viewingItem.email}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Rol:</span>
+                <span className="text-muted">Rol:</span>
                 <Badge status={viewingItem.roles?.nombre || 'Admin'} />
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Estado:</span>
+                <span className="text-muted">Estado:</span>
                 <Badge status={viewingItem.estado} />
               </div>
             </div>
@@ -299,7 +314,7 @@ export const UsuariosPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setViewingItem(null)}
-                className="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-sm font-medium hover:bg-slate-200 cursor-pointer"
+                className="boton-sec"
               >
                 Cerrar
               </button>
