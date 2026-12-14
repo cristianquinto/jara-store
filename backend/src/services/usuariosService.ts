@@ -16,6 +16,14 @@ export interface ActualizarUsuarioInput {
   estado?: string;
 }
 
+/** Un usuario solo puede recibir un rol que exista y esté activo. Devuelve el mensaje de error o null. */
+export const revisarRolAsignableService = async (rolId: number): Promise<string | null> => {
+  const rol = await prisma.roles.findUnique({ where: { id: rolId }, select: { estado: true } });
+  if (!rol) return "El rol especificado no existe";
+  if (rol.estado.trim().toLowerCase() !== "activo") return "No se puede asignar un rol inactivo a un usuario";
+  return null;
+};
+
 export const obtenerUsuariosService = async () => {
   return prisma.usuarios.findMany({
     include: {

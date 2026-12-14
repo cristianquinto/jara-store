@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AYUDA_CONTRASENA, contrasenaSegura } from '../validations/reglas';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
 import { ConfirmDialog } from '../components/ui/ConfirmDialog';
@@ -16,7 +17,8 @@ const usuarioSchema = z.object({
   nombre: z.string().min(3, 'El nombre debe tener al menos 3 caracteres').max(30),
   email: z.string().email('Correo electrónico no válido'),
   rolId: z.coerce.number().min(1, 'Selecciona un rol'),
-  contrase_a: z.string().optional(),
+  // Vacía al editar = no cambiarla; si se escribe, debe ser segura. Al crear es obligatoria (ver onSubmit).
+  contrase_a: contrasenaSegura.or(z.literal('')).optional(),
   estado: z.string().min(1, 'Selecciona estado'),
 });
 
@@ -81,7 +83,7 @@ export const UsuariosPage: React.FC = () => {
       nombre: '',
       email: '',
       rolId: roles[0]?.id || 1,
-      contrase_a: 'password123',
+      contrase_a: '',
       estado: 'activo',
     });
     setIsModalOpen(true);
@@ -101,6 +103,10 @@ export const UsuariosPage: React.FC = () => {
   };
 
   const onSubmit = async (data: UsuarioFormValues) => {
+    if (!editingItem && !data.contrase_a) {
+      setFormError('La contraseña inicial es obligatoria. ' + AYUDA_CONTRASENA);
+      return;
+    }
     const guardado = await runMutation(
       () => (editingItem ? usuariosService.update(editingItem.id, data) : usuariosService.create(data)),
       setFormError

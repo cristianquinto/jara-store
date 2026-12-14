@@ -100,3 +100,29 @@ export const eliminarProductoService = async (id: number) => {
     where: { id },
   });
 };
+
+/**
+ * Nombre o referencia que ya usa otro producto, sin distinguir mayúsculas ("Jean Slim" = "jean slim").
+ * La base de datos solo impide duplicados exactos. Devuelve el mensaje de error, o null si está libre.
+ */
+export const buscarProductoDuplicadoService = async (
+  datos: { nombreProducto?: string; referencia?: string },
+  idExcluir?: number
+): Promise<string | null> => {
+  const otroProducto = idExcluir ? { NOT: { id: idExcluir } } : {};
+  if (datos.nombreProducto) {
+    const existe = await prisma.productos.findFirst({
+      where: { nombreProducto: { equals: datos.nombreProducto.trim(), mode: "insensitive" }, ...otroProducto },
+      select: { id: true },
+    });
+    if (existe) return "Ya existe un producto con ese nombre";
+  }
+  if (datos.referencia) {
+    const existe = await prisma.productos.findFirst({
+      where: { referencia: { equals: datos.referencia.trim(), mode: "insensitive" }, ...otroProducto },
+      select: { id: true },
+    });
+    if (existe) return "Ya existe un producto con esa referencia";
+  }
+  return null;
+};

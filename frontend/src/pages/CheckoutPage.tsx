@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { lugar, nombrePersona, revisarDocumentoPorTipo, telefono } from '../validations/reglas';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -34,15 +35,15 @@ const checkoutSchema = z.object({
     .string()
     .trim()
     .regex(/^[0-9A-Za-z]{5,10}$/, 'Entre 5 y 10 caracteres, sin puntos ni espacios'),
-  nombres: texto(30, 'El nombre'),
-  apellidos: texto(30, 'El apellido'),
+  nombres: nombrePersona('El nombre'),
+  apellidos: nombrePersona('El apellido'),
   email: z.string().trim().toLowerCase().email('Correo inválido').max(100),
-  telefono: z.string().trim().regex(/^[0-9+()\s-]{7,17}$/, 'Teléfono inválido'),
+  telefono,
   direccion: texto(200, 'La dirección'),
-  ciudad: texto(50, 'La ciudad'),
-  departamento: texto(50, 'El departamento'),
+  ciudad: lugar('La ciudad'),
+  departamento: lugar('El departamento'),
   metodoPago: z.enum(['efectivo', 'transferencia'], { message: 'Elige un método de pago' }),
-});
+}).superRefine(revisarDocumentoPorTipo);
 
 type CheckoutForm = z.infer<typeof checkoutSchema>;
 

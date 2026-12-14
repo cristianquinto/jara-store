@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { lugarOpcional, nombrePersona, numeroDocumento, revisarDocumentoPorTipo, telefono } from '../validations/reglas';
 import { Briefcase } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { runMutation } from '../utils/http';
@@ -13,19 +14,19 @@ import { empleadosService } from '../services/empleadosService';
 import { Empleado } from '../types';
 
 const empleadoSchema = z.object({
-  tipo_documento: z.string().min(1, 'Tipo de documento requerido'),
-  numero_documento: z.string().min(5, 'Mínimo 5 caracteres'),
-  nombres: z.string().min(2, 'Nombres requeridos'),
-  apellidos: z.string().min(2, 'Apellidos requeridos'),
-  email: z.string().email('Correo electrónico no válido'),
-  cargo: z.string().min(2, 'Cargo requerido'),
-  salario: z.coerce.number().min(0, 'Salario inválido'),
-  telefono: z.string().min(7, 'Teléfono requerido'),
-  direccion: z.string().optional(),
-  ciudad: z.string().optional(),
-  departamento: z.string().optional(),
+  tipo_documento: z.string().refine((v) => ['CC', 'CE', 'PASAPORTE'].includes(v), 'Tipo de documento inválido'),
+  numero_documento: numeroDocumento,
+  nombres: nombrePersona('Nombres'),
+  apellidos: nombrePersona('Apellidos'),
+  email: z.string().trim().email('Correo electrónico no válido').max(100, 'Máximo 100 caracteres'),
+  cargo: z.string().trim().min(2, 'Cargo requerido').max(30, 'Máximo 30 caracteres'),
+  salario: z.coerce.number().positive('El salario debe ser mayor que 0'),
+  telefono,
+  direccion: z.string().max(200, 'Máximo 200 caracteres').optional(),
+  ciudad: lugarOpcional('Ciudad'),
+  departamento: lugarOpcional('Departamento'),
   estado: z.string().min(1, 'Estado requerido'),
-});
+}).superRefine(revisarDocumentoPorTipo);
 
 type EmpleadoFormValues = z.infer<typeof empleadoSchema>;
 

@@ -1,10 +1,16 @@
 import { z } from "zod";
 import { parcialSinDefaults } from "./parcial";
+import { estadoRegistro } from "./comunes";
 
 export const permisoSchema = z.object({
-  nombre: z.string().min(2, "El nombre del permiso debe tener al menos 2 caracteres").max(30, "Máximo 30 caracteres"),
-  descripcion: z.string().max(255, "Máximo 255 caracteres").optional().nullable(),
-  estado: z.string().max(20).optional().default("activo"),
+  nombre: z
+    .string()
+    .trim()
+    .min(2, "El nombre del permiso debe tener al menos 2 caracteres")
+    .max(30, "Máximo 30 caracteres")
+    .regex(/^[\w\sáéíóúÁÉÍÓÚñÑüÜ\-()]+$/, "El nombre solo puede contener letras, números, espacios y guiones"),
+  descripcion: z.string().trim().max(255, "Máximo 255 caracteres").optional().nullable(),
+  estado: estadoRegistro.optional().default("activo"),
 });
 
 export const actualizarPermisoSchema = parcialSinDefaults(permisoSchema);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { contrasenaSegura, lugarOpcional, nombrePersona, telefono } from "./comunes";
 
 const opcional = (max: number) =>
   z.preprocess(
@@ -9,18 +10,15 @@ const opcional = (max: number) =>
 // Datos que el propio cliente puede cambiar. El correo (con el que inicia sesión) y el documento
 // identifican la cuenta: los cambia el personal de la tienda, no el cliente.
 export const perfilSchema = z.object({
-  nombres: z.string().trim().min(2, "Mínimo 2 caracteres").max(30, "Máximo 30 caracteres"),
-  apellidos: z.string().trim().min(2, "Mínimo 2 caracteres").max(30, "Máximo 30 caracteres"),
-  telefono: z.string().trim().min(7, "Mínimo 7 caracteres").max(17, "Máximo 17 caracteres"),
+  nombres: nombrePersona("Nombres"),
+  apellidos: nombrePersona("Apellidos"),
+  telefono,
   direccion: opcional(200),
-  ciudad: opcional(50),
-  departamento: opcional(50),
+  ciudad: lugarOpcional(50, "Ciudad"),
+  departamento: lugarOpcional(50, "Departamento"),
 });
 
-const contrasenaNueva = z
-  .string()
-  .min(8, "La contraseña debe tener al menos 8 caracteres")
-  .max(72, "Máximo 72 caracteres");
+const contrasenaNueva = contrasenaSegura;
 
 export const cambioContrasenaSchema = z
   .object({

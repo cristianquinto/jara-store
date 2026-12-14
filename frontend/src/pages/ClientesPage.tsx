@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { lugarOpcional, nombrePersona, numeroDocumento, revisarDocumentoPorTipo, telefono } from '../validations/reglas';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { runMutation } from '../utils/http';
 import { Alert } from '../components/ui/Alert';
@@ -13,17 +14,17 @@ import { Cliente } from '../types';
 import { useAuth } from '../context/authContext';
 
 const clienteSchema = z.object({
-  tipo_documento: z.string().min(1, 'Tipo de documento requerido'),
-  numero_documento: z.string().min(5, 'Mínimo 5 caracteres'),
-  nombres: z.string().min(2, 'Nombres requeridos'),
-  apellidos: z.string().min(2, 'Apellidos requeridos'),
-  email: z.string().email('Correo electrónico inválido'),
-  telefono: z.string().min(7, 'Teléfono requerido'),
-  direccion: z.string().optional(),
-  ciudad: z.string().optional(),
-  departamento: z.string().optional(),
+  tipo_documento: z.string().refine((v) => ['CC', 'NIT', 'CE', 'PASAPORTE'].includes(v), 'Tipo de documento inválido'),
+  numero_documento: numeroDocumento,
+  nombres: nombrePersona('Nombres'),
+  apellidos: nombrePersona('Apellidos'),
+  email: z.string().trim().email('Correo electrónico inválido').max(100, 'Máximo 100 caracteres'),
+  telefono,
+  direccion: z.string().max(200, 'Máximo 200 caracteres').optional(),
+  ciudad: lugarOpcional('Ciudad'),
+  departamento: lugarOpcional('Departamento'),
   estado: z.string().min(1, 'Estado requerido'),
-});
+}).superRefine(revisarDocumentoPorTipo);
 
 type ClienteFormValues = z.infer<typeof clienteSchema>;
 

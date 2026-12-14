@@ -8,6 +8,7 @@ import {
   actualizarUsuarioService,
   eliminarUsuarioService,
   buscarUsuarioParaLoginService,
+  revisarRolAsignableService,
 } from "../services/usuariosService";
 import { JWT_SECRET, JWT_EXPIRES_IN } from "../config/jwt";
 import { usuarioSchema, actualizarUsuarioSchema } from "../validations/usuariosValidation";
@@ -50,6 +51,9 @@ export const crearUsuario = async (req: Request, res: Response) => {
   }
 
   try {
+    const rolInvalido = await revisarRolAsignableService(resultado.data.rolId);
+    if (rolInvalido) return res.status(400).json({ mensaje: rolInvalido });
+
     const usuario = await crearUsuarioService(resultado.data);
     res.status(201).json(usuario);
   } catch (error: any) {
@@ -78,6 +82,18 @@ export const actualizarUsuario = async (req: Request, res: Response) => {
       const { estado, rolId } = resultado.data;
       if ((estado && estado !== "activo") || (rolId !== undefined && rolId !== req.usuarios.rolId)) {
         return res.status(400).json({ mensaje: "No puedes desactivar tu propia cuenta ni cambiarte el rol" });
+      }
+    }
+
+    // El rol solo se revisa si cambia: así se pueden editar otros datos de un usuario
+    // aunque su rol actual haya quedado inactivo.
+    const { rolId } = resultado.data;
+    if (rolId !== undefined) {
+      const actual = await obtenerUsuarioPorIdService(id);
+      if (!actual) return res.status(404).json({ mensaje: "Usuario no encontrado" });
+      if (actual.rolId !== rolId) {
+        const rolInvalido = await revisarRolAsignableService(rolId);
+        if (rolInvalido) return res.status(400).json({ mensaje: rolInvalido });
       }
     }
 

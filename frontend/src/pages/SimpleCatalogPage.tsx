@@ -10,7 +10,12 @@ import { Alert } from '../components/ui/Alert';
 import { runMutation } from '../utils/http';
 
 const catalogSchema = z.object({
-  nombre: z.string().min(2, 'Mínimo 2 caracteres').max(30, 'Máximo 30 caracteres'),
+  nombre: z
+    .string()
+    .trim()
+    .min(2, 'Mínimo 2 caracteres')
+    .max(30, 'Máximo 30 caracteres')
+    .regex(/^[\w\sáéíóúÁÉÍÓÚñÑüÜ\-()+]+$/, 'Solo letras, números, espacios y guiones'),
   descripcion: z.string().max(255).optional(),
   estado: z.string().min(1, 'Estado requerido'),
 });
@@ -35,6 +40,8 @@ interface SimpleCatalogPageProps {
     update: (id: number, payload: unknown) => Promise<CatalogItem>;
     delete: (id: number) => Promise<void>;
   };
+  /** Registros cuyo nombre no se puede cambiar al editarlos (p. ej. los roles del sistema). */
+  nombreProtegido?: (item: CatalogItem) => boolean;
 }
 
 export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
@@ -43,6 +50,7 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
   tableTitle,
   addLabel,
   service,
+  nombreProtegido,
 }) => {
   const [items, setItems] = useState<CatalogItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -101,6 +109,8 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
     });
     setIsModalOpen(true);
   };
+
+  const nombreBloqueado = !!editingItem && !!nombreProtegido?.(editingItem);
 
   const onSubmit = async (data: CatalogFormValues) => {
     const result = await runMutation(async () => {
@@ -180,7 +190,14 @@ export const SimpleCatalogPage: React.FC<SimpleCatalogPageProps> = ({
               {...register('nombre')}
               id="f-nombre"
               className="campo"
+              readOnly={nombreBloqueado}
+              aria-describedby={nombreBloqueado ? 'f-nombre-ayuda' : undefined}
             />
+            {nombreBloqueado && (
+              <p id="f-nombre-ayuda" className="mt-1 text-xs text-muted">
+                Es un rol del sistema: su nombre no se puede cambiar. Puedes editar la descripción y el estado.
+              </p>
+            )}
             {errors.nombre && <p className="campo-error">{errors.nombre.message}</p>}
           </div>
           <div>

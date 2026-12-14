@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AYUDA_CONTRASENA, contrasenaSegura, lugarOpcional, nombrePersona, telefono } from '../../validations/reglas';
 import { CheckCircle2, KeyRound, UserRound } from 'lucide-react';
 import { Alert } from '../../components/ui/Alert';
 import { useAuth } from '../../context/authContext';
@@ -10,19 +11,19 @@ import { apiMessage } from '../../utils/http';
 import { Campo, claseCampo } from './componentes';
 
 const perfilSchema = z.object({
-  nombres: z.string().trim().min(2, 'Escribe al menos 2 caracteres').max(30, 'Máximo 30 caracteres'),
-  apellidos: z.string().trim().min(2, 'Escribe al menos 2 caracteres').max(30, 'Máximo 30 caracteres'),
-  telefono: z.string().trim().min(7, 'El teléfono debe tener al menos 7 dígitos').max(17, 'Máximo 17 caracteres'),
+  nombres: nombrePersona('Nombres'),
+  apellidos: nombrePersona('Apellidos'),
+  telefono,
   direccion: z.string().trim().max(200, 'Máximo 200 caracteres'),
-  ciudad: z.string().trim().max(50, 'Máximo 50 caracteres'),
-  departamento: z.string().trim().max(50, 'Máximo 50 caracteres'),
+  ciudad: lugarOpcional('Ciudad').unwrap(),
+  departamento: lugarOpcional('Departamento').unwrap(),
 });
 type PerfilForm = z.infer<typeof perfilSchema>;
 
 const contrasenaSchema = z
   .object({
     actual: z.string().min(1, 'Escribe tu contraseña actual'),
-    nueva: z.string().min(8, 'Usa al menos 8 caracteres').max(72, 'Máximo 72 caracteres'),
+    nueva: contrasenaSegura,
     confirmar: z.string(),
   })
   .refine((d) => d.nueva === d.confirmar, { message: 'Las contraseñas no coinciden', path: ['confirmar'] })
@@ -199,7 +200,7 @@ export const MiPerfilPage: React.FC = () => {
               <Campo id="actual" etiqueta="Contraseña actual" obligatorio error={ec.actual?.message}>
                 <input id="actual" type="password" autoComplete="current-password" {...formClave.register('actual')} className={claseCampo(!!ec.actual)} />
               </Campo>
-              <Campo id="nueva" etiqueta="Nueva contraseña" obligatorio error={ec.nueva?.message} ayuda="Mínimo 8 caracteres.">
+              <Campo id="nueva" etiqueta="Nueva contraseña" obligatorio error={ec.nueva?.message} ayuda={AYUDA_CONTRASENA}>
                 <input id="nueva" type="password" autoComplete="new-password" {...formClave.register('nueva')} className={claseCampo(!!ec.nueva)} />
               </Campo>
               <Campo id="confirmar" etiqueta="Repite la nueva" obligatorio error={ec.confirmar?.message}>

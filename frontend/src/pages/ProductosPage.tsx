@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { PRECIO_MAXIMO, descripcion } from '../validations/reglas';
 import { Package, Tag, AlertTriangle } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { runMutation } from '../utils/http';
@@ -15,13 +16,26 @@ import { categoriasService } from '../services/categoriasService';
 import { Producto, Categoria } from '../types';
 
 const productoSchema = z.object({
-  nombreProducto: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  referencia: z.string().min(2, 'La referencia es requerida'),
+  nombreProducto: z
+    .string()
+    .trim()
+    .min(2, 'El nombre debe tener al menos 2 caracteres')
+    .max(60, 'Máximo 60 caracteres')
+    .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s\-.,()]+$/, 'El nombre no puede contener caracteres especiales'),
+  referencia: z
+    .string()
+    .trim()
+    .min(2, 'La referencia es requerida')
+    .max(50, 'Máximo 50 caracteres')
+    .regex(/^[a-zA-Z0-9\-_./]+$/, 'La referencia solo puede contener letras, números, guiones, _, . y /'),
   categoriaId: z.coerce.number().min(1, 'Selecciona una categoría'),
-  descripcion: z.string().optional(),
+  descripcion: descripcion(255),
   imagenUrl: z.string().trim().url('Ingresa una URL válida (https://...)').or(z.literal('')).optional(),
-  precio: z.coerce.number().min(0, 'El precio no puede ser negativo'),
-  stock: z.coerce.number().int().min(0, 'El stock no puede ser negativo'),
+  precio: z.coerce
+    .number()
+    .positive('El precio debe ser mayor que 0')
+    .max(PRECIO_MAXIMO, 'El precio no puede superar 99.999.999,99'),
+  stock: z.coerce.number().int('El stock debe ser un número entero').min(0, 'El stock no puede ser negativo').max(999_999, 'El stock no puede superar 999.999'),
   estado: z.string().min(1, 'Selecciona un estado'),
 });
 

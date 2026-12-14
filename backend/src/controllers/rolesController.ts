@@ -5,6 +5,7 @@ import {
   crearRolService,
   actualizarRolService,
   eliminarRolService,
+  revisarNombreRolService,
 } from "../services/rolesService";
 import { rolSchema, actualizarRolSchema } from "../validations/rolesValidation";
 
@@ -44,6 +45,9 @@ export const crearRol = async (req: Request, res: Response) => {
   }
 
   try {
+    const nombreInvalido = await revisarNombreRolService(resultado.data.nombre);
+    if (nombreInvalido) return res.status(409).json({ mensaje: nombreInvalido });
+
     const rol = await crearRolService(resultado.data);
     res.status(201).json(rol);
   } catch (error) {
@@ -62,6 +66,11 @@ export const actualizarRol = async (req: Request, res: Response) => {
     const resultado = actualizarRolSchema.safeParse(req.body);
     if (!resultado.success) {
       return res.status(400).json({ mensaje: "Datos inválidos", errores: resultado.error.issues });
+    }
+
+    if (resultado.data.nombre !== undefined) {
+      const nombreInvalido = await revisarNombreRolService(resultado.data.nombre, id);
+      if (nombreInvalido) return res.status(409).json({ mensaje: nombreInvalido });
     }
 
     const rol = await actualizarRolService(id, resultado.data);

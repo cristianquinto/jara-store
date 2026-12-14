@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { AYUDA_CONTRASENA, contrasenaSegura } from '../../validations/reglas';
 import { CheckCircle2 } from 'lucide-react';
 import { Logo } from '../../components/marca/Logo';
 import { Alert } from '../../components/ui/Alert';
@@ -87,7 +88,7 @@ export const RecuperarPage: React.FC = () => {
 
 const restablecerSchema = z
   .object({
-    nueva: z.string().min(8, 'Usa al menos 8 caracteres').max(72, 'Máximo 72 caracteres'),
+    nueva: contrasenaSegura,
     confirmar: z.string(),
   })
   .refine((d) => d.nueva === d.confirmar, { message: 'Las contraseñas no coinciden', path: ['confirmar'] });
@@ -134,7 +135,7 @@ export const RestablecerPage: React.FC = () => {
               </Link>
             </p>
           )}
-          <Campo id="nueva" etiqueta="Nueva contraseña" obligatorio error={errors.nueva?.message} ayuda="Mínimo 8 caracteres.">
+          <Campo id="nueva" etiqueta="Nueva contraseña" obligatorio error={errors.nueva?.message} ayuda={AYUDA_CONTRASENA}>
             <input id="nueva" type="password" autoComplete="new-password" {...register('nueva')} className={claseCampo(!!errors.nueva)} />
           </Campo>
           <Campo id="confirmar" etiqueta="Repítela" obligatorio error={errors.confirmar?.message}>

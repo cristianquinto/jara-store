@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm, useFieldArray, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { PRECIO_MAXIMO } from '../validations/reglas';
 import { Plus, Trash2 } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
@@ -26,8 +27,11 @@ const ventaSchema = z.object({
     .array(
       z.object({
         productoId: z.coerce.number().min(1, 'Selecciona producto'),
-        cantidad: z.coerce.number().min(1, 'Mínimo 1 unidad'),
-        precioUnitario: z.coerce.number().min(0, 'Precio inválido'),
+        cantidad: z.coerce.number().int('La cantidad debe ser un número entero').min(1, 'Mínimo 1 unidad'),
+        precioUnitario: z.coerce
+          .number()
+          .positive('Todos los productos deben tener un precio mayor a 0')
+          .max(PRECIO_MAXIMO, 'Precio demasiado alto'),
       })
     )
     .min(1, 'Debe incluir al menos un producto'),

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { descripcion } from '../validations/reglas';
 import { Tags } from 'lucide-react';
 import { DataTable, Column } from '../components/ui/DataTable';
 import { runMutation } from '../utils/http';
@@ -14,8 +15,15 @@ import { Categoria } from '../types';
 import { useAuth } from '../context/authContext';
 
 const categoriaSchema = z.object({
-  nombre: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  descripcion: z.string().optional(),
+  nombre: z
+    .string()
+    .trim()
+    .min(2, 'El nombre debe tener al menos 2 caracteres')
+    .max(30, 'Máximo 30 caracteres')
+    .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ0-9\s\-.,()]+$/, 'El nombre no puede contener caracteres especiales como $, %, @, #, &, *')
+    .refine((v) => (v.match(/[0-9]/g) ?? []).length <= 2, 'El nombre no puede contener más de 2 números')
+    .refine((v) => (v.match(/[-.,()]/g) ?? []).length <= 1, 'El nombre no puede contener más de 1 carácter especial (-, ., ,, paréntesis)'),
+  descripcion: descripcion(255),
   estado: z.string().min(1, 'Estado requerido'),
 });
 

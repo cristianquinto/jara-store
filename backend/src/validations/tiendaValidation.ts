@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { TIPOS_DOCUMENTO, lugarRequerido, nombrePersona, revisarDocumentoPorTipo, telefono } from "./comunes";
 
 const texto = (max: number, campo: string) =>
   z.string().trim().min(1, `${campo} es requerido`).max(max, `${campo}: máximo ${max} caracteres`);
 
-export const TIPOS_DOCUMENTO = ["CC", "CE", "NIT", "PASAPORTE"] as const;
+export { TIPOS_DOCUMENTO };
 export const METODOS_PAGO_TIENDA = ["efectivo", "transferencia"] as const;
 
 export const pedidoTiendaSchema = z.object({
@@ -13,14 +14,14 @@ export const pedidoTiendaSchema = z.object({
       .string()
       .trim()
       .regex(/^[0-9A-Za-z]{5,10}$/, "El documento debe tener entre 5 y 10 caracteres, sin puntos ni espacios"),
-    nombres: texto(30, "Nombres"),
-    apellidos: texto(30, "Apellidos"),
+    nombres: nombrePersona("Nombres"),
+    apellidos: nombrePersona("Apellidos"),
     email: z.string().trim().toLowerCase().email("Correo inválido").max(100),
-    telefono: z.string().trim().regex(/^[0-9+()\s-]{7,17}$/, "Teléfono inválido"),
+    telefono,
     direccion: texto(200, "Dirección"),
-    ciudad: texto(50, "Ciudad"),
-    departamento: texto(50, "Departamento"),
-  }),
+    ciudad: lugarRequerido(50, "Ciudad"),
+    departamento: lugarRequerido(50, "Departamento"),
+  }).superRefine(revisarDocumentoPorTipo),
   metodoPago: z.enum(METODOS_PAGO_TIENDA, { message: "Método de pago inválido" }),
   items: z
     .array(

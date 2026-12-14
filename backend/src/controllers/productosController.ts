@@ -7,6 +7,7 @@ import {
   crearProductoService,
   actualizarProductoService,
   eliminarProductoService,
+  buscarProductoDuplicadoService,
 } from "../services/productosService";
 import { productoSchema, actualizarProductoSchema } from "../validations/productosValidation";
 
@@ -55,6 +56,9 @@ export const crearProducto = async (req: Request, res: Response) => {
   }
 
   try {
+    const duplicado = await buscarProductoDuplicadoService(resultado.data);
+    if (duplicado) return res.status(409).json({ mensaje: duplicado });
+
     const producto = await crearProductoService(resultado.data);
     res.status(201).json(producto);
   } catch (error: any) {
@@ -87,6 +91,9 @@ export const actualizarProducto = async (req: Request, res: Response) => {
     if (!resultado.success) {
       return res.status(400).json({ mensaje: "Datos inválidos", errores: resultado.error.issues });
     }
+
+    const duplicado = await buscarProductoDuplicadoService(resultado.data, id);
+    if (duplicado) return res.status(409).json({ mensaje: duplicado });
 
     const producto = await actualizarProductoService(id, resultado.data);
     res.status(200).json(producto);

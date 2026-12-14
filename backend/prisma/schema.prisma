@@ -100,7 +100,7 @@ model permisos {
 /// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
 model productos {
   id             Int              @id @default(autoincrement())
-  nombreProducto String           @unique @db.VarChar(30)
+  nombreProducto String           @unique @db.VarChar(60)
   referencia     String           @unique @db.VarChar(50)
   categoriaId    Int
   descripcion    String?          @db.VarChar(255)

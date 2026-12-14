@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import dotenv from "dotenv";
+// Antes que las rutas: deja configurados los mensajes de zod en español para todos los esquemas.
+import "./validations/comunes";
 
 // Importación de rutas de la API
 import usuarioRoutes from "./routes/usuariosRoutes";

@@ -5,7 +5,7 @@ import { actualizarProductoSchema } from "../src/validations/productosValidation
 import { actualizarUsuarioSchema } from "../src/validations/usuariosValidation";
 
 test("al crear una venta se aplican los valores por defecto", () => {
-  const venta = ventaSchema.parse({ empleadoId: 1, clientesId: 1 });
+  const venta = ventaSchema.parse({ empleadoId: 1, clientesId: 1, productos: [{ productoId: 1 }] });
   assert.equal(venta.estado, "activa");
   assert.equal(venta.total, 0);
 });
